@@ -1,0 +1,212 @@
+{
+  "rea_version": "7.0.0",
+  "node_version": "v24.22.3",
+  "platform": "win32",
+  "scope": "Signed synthetic Android APKs and unsigned IPA-shaped resource archives",
+  "samples": [
+    {
+      "artifact": "baseline.apk",
+      "sha256": "678070a715e0876a681eb850b2e6062604b8ff107b765f5f2f36cac89b6dd583",
+      "shield_exit_code": 1,
+      "shield_findings": [
+        {
+          "code": "denied-path",
+          "member": "assets/internal/config.dat",
+          "detail": "Member matches a release policy path"
+        },
+        {
+          "code": "embedded-credential",
+          "member": "assets/internal/config.dat",
+          "detail": "Credential field with an inline value"
+        },
+        {
+          "code": "denied-path",
+          "member": "assets/internal/model.dat",
+          "detail": "Member matches a release policy path"
+        },
+        {
+          "code": "model-asset",
+          "member": "assets/internal/model.dat",
+          "detail": "Model path or file signature"
+        },
+        {
+          "code": "denied-path",
+          "member": "assets/internal/rules.json",
+          "detail": "Member matches a release policy path"
+        }
+      ],
+      "shield_coverage": {
+        "files": 10,
+        "fully_read": 10,
+        "partially_read": 0,
+        "skipped": 0,
+        "bytes_read": 5789,
+        "bytes_budgeted": 5789,
+        "nested_archives": 0,
+        "complete": true
+      },
+      "rea_inventory": {
+        "exit_code": 0,
+        "evidence_id": "ev_64277fa619da7fdf6b52db8f17b30345aff2d39e0c9a5691addbd523f35693f2",
+        "coverage": {
+          "scope": "container-entries",
+          "status": "complete"
+        },
+        "listed_control_assets": [
+          "assets/internal/config.dat",
+          "assets/internal/model.dat",
+          "assets/internal/rules.json"
+        ],
+        "listed_public_asset": true
+      },
+      "rea_android_package": {
+        "exit_code": 0,
+        "evidence_id": "ev_83ce70a13c01ad3f4531c1794f3fbe91373847f7594cfb136537e8b13a136afb",
+        "provider": {
+          "id": "jadx",
+          "name": "JADX headless",
+          "version": "0.8.0"
+        },
+        "package_name": "dev.vemodalen.shieldfixture",
+        "class_count": 2,
+        "target_sdk": "35"
+      },
+      "rea_android_launcher": {
+        "exit_code": 0,
+        "evidence_id": "ev_060dc2676644ae05d096a6037e9f6d7d6fd4a9e547e145a5daa46c527938889d",
+        "matches": [
+          "dev.vemodalen.shieldfixture.MainActivity"
+        ],
+        "coverage": "complete"
+      }
+    },
+    {
+      "artifact": "protected.apk",
+      "sha256": "57f91fc017740d283f616980b8a40ab2075a977239c43682c70e16c3319ca4b7",
+      "shield_exit_code": 0,
+      "shield_findings": [],
+      "shield_coverage": {
+        "files": 7,
+        "fully_read": 7,
+        "partially_read": 0,
+        "skipped": 0,
+        "bytes_read": 5089,
+        "bytes_budgeted": 5089,
+        "nested_archives": 0,
+        "complete": true
+      },
+      "rea_inventory": {
+        "exit_code": 0,
+        "evidence_id": "ev_9e4daa0e18a7f7f2818b853bd54953f9b1fa2e285244c958478984a690abe4e0",
+        "coverage": {
+          "scope": "container-entries",
+          "status": "complete"
+        },
+        "listed_control_assets": [],
+        "listed_public_asset": true
+      },
+      "rea_android_package": {
+        "exit_code": 0,
+        "evidence_id": "ev_392e5dbef75a2d0640596dd7b8eab69108032ba2f9f567626e0d4e45fca65157",
+        "provider": {
+          "id": "jadx",
+          "name": "JADX headless",
+          "version": "0.8.0"
+        },
+        "package_name": "dev.vemodalen.shieldfixture",
+        "class_count": 2,
+        "target_sdk": "35"
+      },
+      "rea_android_launcher": {
+        "exit_code": 0,
+        "evidence_id": "ev_b2c0b359ecbb8420262d2b96a5bea503d52b46a64b1ee36972a7b17a404456ec",
+        "matches": [
+          "dev.vemodalen.shieldfixture.MainActivity"
+        ],
+        "coverage": "complete"
+      }
+    },
+    {
+      "artifact": "baseline.ipa",
+      "sha256": "abaa41f1dcdd78176a708d9511f01ac1d7b7dd4fed3842481e4ec0d564fcffec",
+      "shield_exit_code": 1,
+      "shield_findings": [
+        {
+          "code": "denied-path",
+          "member": "Payload/ShieldFixture.app/assets/internal/model.dat",
+          "detail": "Member matches a release policy path"
+        },
+        {
+          "code": "model-asset",
+          "member": "Payload/ShieldFixture.app/assets/internal/model.dat",
+          "detail": "Model path or file signature"
+        },
+        {
+          "code": "denied-path",
+          "member": "Payload/ShieldFixture.app/assets/internal/config.dat",
+          "detail": "Member matches a release policy path"
+        },
+        {
+          "code": "embedded-credential",
+          "member": "Payload/ShieldFixture.app/assets/internal/config.dat",
+          "detail": "Credential field with an inline value"
+        },
+        {
+          "code": "denied-path",
+          "member": "Payload/ShieldFixture.app/assets/internal/rules.json",
+          "detail": "Member matches a release policy path"
+        }
+      ],
+      "shield_coverage": {
+        "files": 5,
+        "fully_read": 5,
+        "partially_read": 0,
+        "skipped": 0,
+        "bytes_read": 454,
+        "bytes_budgeted": 454,
+        "nested_archives": 0,
+        "complete": true
+      },
+      "rea_inventory": {
+        "exit_code": 0,
+        "evidence_id": "ev_c137e7285a89a6f4e168d5202a0f0ed202829633ad0ffae61c6c4671183630f4",
+        "coverage": {
+          "scope": "container-entries",
+          "status": "complete"
+        },
+        "listed_control_assets": [
+          "Payload/ShieldFixture.app/assets/internal/config.dat",
+          "Payload/ShieldFixture.app/assets/internal/model.dat",
+          "Payload/ShieldFixture.app/assets/internal/rules.json"
+        ],
+        "listed_public_asset": true
+      }
+    },
+    {
+      "artifact": "protected.ipa",
+      "sha256": "b96997dc603cb7dbc4bdbcc8463c94a20e65ce9400f83d9724c0a3257c99a492",
+      "shield_exit_code": 0,
+      "shield_findings": [],
+      "shield_coverage": {
+        "files": 2,
+        "fully_read": 2,
+        "partially_read": 0,
+        "skipped": 0,
+        "bytes_read": 340,
+        "bytes_budgeted": 340,
+        "nested_archives": 0,
+        "complete": true
+      },
+      "rea_inventory": {
+        "exit_code": 0,
+        "evidence_id": "ev_79ad44a6c492d2361daceda388fdf5baa54b6b08183747585a78ecf8c8ec995d",
+        "coverage": {
+          "scope": "container-entries",
+          "status": "complete"
+        },
+        "listed_control_assets": [],
+        "listed_public_asset": true
+      }
+    }
+  ]
+}

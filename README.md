@@ -1,0 +1,35 @@
+# Vemo Shield
+
+**Catch model assets and embedded credentials before shipping a mobile release.**
+
+Vemo Shield audits Android APK/AAB and iOS IPA files locally. It checks model paths and file signatures, inline credential patterns, signing material, debug artifacts and project-specific paths. A JSON report ties each finding to the package SHA-256 and records scan coverage. The CLI uses Python 3.10+ and has no runtime dependencies.
+
+[简体中文](README.zh-CN.md) · [REA benchmark](benchmark/README.md) · [Results JSON](benchmark/results.json)
+
+## Run an audit
+
+From the repository root, point the CLI at a release artifact you own.
+
+```bash
+python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/internal/*'
+```
+
+Use `python -m pip install .` to install the `vemo-shield` command. Use `--max-member-bytes` and `--max-total-bytes` to configure the default 8 MiB per-member and 128 MiB cumulative budgets. Path globs match the full member name case-insensitively. Without `--fail-on-warning` the CLI runs in report-only mode.
+
+| Status | Meaning |
+| --- | --- |
+| `0` | Audit completed. In strict mode, there were no findings. |
+| `1` | Strict mode found an asset, ambiguity or coverage gap. |
+| `2` | The input file or audit arguments were invalid. |
+
+## What the benchmark measured
+
+REA 7.0.0 inventoried two signed synthetic Android APKs and two unsigned IPA-shaped resource archives. Its inventory listed all three control assets in each baseline and zero in each asset-minimized variant. The scanner blocked both baselines and passed both asset-minimized variants. REA/JADX found `MainActivity` in both APKs.
+
+This is a pre-release static audit. Keep high-value models, keys and proprietary decision logic on infrastructure you control when your architecture allows it. The scanner checks archive contents for known patterns and records incomplete reads. Installer compatibility, iOS signing and runtime behavior require platform verification.
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+```
