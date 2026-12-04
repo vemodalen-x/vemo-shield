@@ -1,22 +1,24 @@
 # REA validation
 
-The benchmark uses project-owned synthetic material. Each baseline ships a GGUF-like header, a dummy credential and a rule file. Each asset-minimized variant omits these three files and keeps its public resource. The two Android APKs share a launcher activity and use a locally generated fixture key. Both APKs verified with Android SDK `apksigner` using v1, v2 and v3. The IPA-shaped archives represent resource layout only and contain no iOS executable or signing materials.
+The benchmark uses project-owned synthetic material. Each baseline ships a GGUF-like header, a dummy credential and a rule file. Each asset-minimized variant omits these three files and keeps its public resource. The two Android APKs share a launcher activity and use a locally generated fixture key. Both APKs verified with Android SDK `apksigner` using v1, v2 and v3. The two unsigned AABs were built and validated with `bundletool 1.18.3`. The IPA-shaped archives represent resource layout only and contain no iOS executable or signing materials.
 
-| Probe | Baseline APK | Asset-minimized APK | Baseline IPA | Asset-minimized IPA |
-| --- | --- | --- | --- | --- |
-| REA control asset paths listed | 3 | 0 | 3 | 0 |
-| Vemo Shield strict exit code | 1 | 0 | 1 | 0 |
-| REA/JADX launcher class found | Yes | Yes | Outside probe | Outside probe |
+| Format | REA control assets, baseline → minimized | Vemo Shield, baseline → minimized |
+| --- | --- | --- |
+| Signed APK | 3 → 0 | Blocked → Passed |
+| Validated AAB | 3 → 0 | Blocked → Passed |
+| IPA resource archive | 3 → 0 | Blocked → Passed |
 
-Container coverage, SHA-256, REA evidence IDs and finding categories are recorded for each fixture. A zero asset count requires a successful REA run with complete container-entry inventory. The valid APKs were inspected statically. Device installation, runtime behavior and an iOS Mach-O were outside this benchmark. [Measured results](results.json)
+Container coverage, SHA-256, REA evidence IDs and finding categories are recorded for each fixture. A zero asset count requires a successful REA run with complete container-entry inventory. REA/JADX still listed the launcher class in both signed APKs. The gate passed the three-package minimized batch and blocked the mixed six-package batch. Device installation, runtime behavior and an iOS Mach-O were outside this benchmark. [Measured results](results.json)
 
 ## Reproduce
 
-Use Android SDK Build Tools 35.0.0, an Android 35 platform JAR, JDK 21, Node.js supported by REA 7.0.0 and Python 3.10+. Install `rea-agents@7.0.0`, set `JAVA_HOME` to the JDK and set `REA_JADX_MCP_JAR` to the JADX 0.8.0 jar verified against REA's published checksum. [REA Android setup](https://github.com/morluto/rea/blob/main/docs/guides/android/android-analysis.md)
+Use Android SDK Build Tools 35.0.0, an Android 35 platform JAR, JDK 21, Node.js supported by REA 7.0.0 and Python 3.10+. Install `rea-agents@7.0.0`, set `JAVA_HOME` to the JDK and set `REA_JADX_MCP_JAR` to the JADX 0.8.0 jar verified against REA's published checksum. For AABs, use `bundletool 1.18.3` and the Google Maven AAPT2 binary from `8.7.3-12006047`. [REA Android setup](https://github.com/morluto/rea/blob/main/docs/guides/android/android-analysis.md) · [Android App Bundle build tools](https://developer.android.com/build/building-cmdline) · [bundletool 1.18.3](https://github.com/google/bundletool/releases/tag/1.18.3)
 
 ```bash
-python benchmark/build_fixtures.py --java-home /path/to/jdk --build-tools /path/to/build-tools/35.0.0 --platform-jar /path/to/android-35/android.jar
-python benchmark/verify.py --rea-entry /path/to/rea-agents/scripts/rea.mjs
+python benchmark/build_fixtures.py --java-home /path/to/jdk \
+  --build-tools /path/to/build-tools/35.0.0 --platform-jar /path/to/android-35/android.jar \
+  --bundletool-jar /path/to/bundletool-all-1.18.3.jar --bundle-aapt2 /path/to/maven/aapt2
+python benchmark/verify.py --include-aab --rea-entry /path/to/rea-agents/scripts/rea.mjs
 ```
 
-The runner executes `inspect-artifact` for all four packages and runs `inspect-android-package` and `search-android-classes` on the APKs. It retains raw JSON and a summary under `benchmark/out/`. A new fixture signing key or Android build environment may change the APK SHA-256.
+The `--bundletool-jar`, `--bundle-aapt2` and `--include-aab` options extend the APK and IPA benchmark to AAB. The runner executes `inspect-artifact` on each package, checks the APK launcher with `inspect-android-package` and `search-android-classes`, and exercises the release gate on both batches. It retains raw JSON and a summary under `benchmark/out/`. A new signing key or build environment may change Android artifact hashes.

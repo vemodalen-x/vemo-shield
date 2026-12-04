@@ -2,11 +2,11 @@
   "rea_version": "7.0.0",
   "node_version": "v24.22.3",
   "platform": "win32",
-  "scope": "Signed synthetic Android APKs and unsigned IPA-shaped resource archives",
+  "scope": "Synthetic signed Android APKs and unsigned AABs, plus unsigned IPA-shaped resource archives",
   "samples": [
     {
       "artifact": "baseline.apk",
-      "sha256": "678070a715e0876a681eb850b2e6062604b8ff107b765f5f2f36cac89b6dd583",
+      "sha256": "34c054aa798f6384178bd1ce1dcf79d6d04aa08e4f5b94cb0cdfeebadf32efa6",
       "shield_exit_code": 1,
       "shield_findings": [
         {
@@ -47,7 +47,7 @@
       },
       "rea_inventory": {
         "exit_code": 0,
-        "evidence_id": "ev_64277fa619da7fdf6b52db8f17b30345aff2d39e0c9a5691addbd523f35693f2",
+        "evidence_id": "ev_48dc7d13d82060b8c7c12e141d285d8c8d8e3ce1d73e4329b252229a5510f8da",
         "coverage": {
           "scope": "container-entries",
           "status": "complete"
@@ -61,7 +61,7 @@
       },
       "rea_android_package": {
         "exit_code": 0,
-        "evidence_id": "ev_83ce70a13c01ad3f4531c1794f3fbe91373847f7594cfb136537e8b13a136afb",
+        "evidence_id": "ev_1882ca80eb303646937c1f617b79b4a71b6ac23111a6ae47f3f31cd9ac673564",
         "provider": {
           "id": "jadx",
           "name": "JADX headless",
@@ -73,7 +73,7 @@
       },
       "rea_android_launcher": {
         "exit_code": 0,
-        "evidence_id": "ev_060dc2676644ae05d096a6037e9f6d7d6fd4a9e547e145a5daa46c527938889d",
+        "evidence_id": "ev_413017b88b3f5680ce2b20e9eed52c877ba15857d4422824e9ea784f963079b8",
         "matches": [
           "dev.vemodalen.shieldfixture.MainActivity"
         ],
@@ -82,7 +82,7 @@
     },
     {
       "artifact": "protected.apk",
-      "sha256": "57f91fc017740d283f616980b8a40ab2075a977239c43682c70e16c3319ca4b7",
+      "sha256": "1ad346771364097444ba5a2f6fdfbe168307cecbeeb218e47c0a7243a7415092",
       "shield_exit_code": 0,
       "shield_findings": [],
       "shield_coverage": {
@@ -97,7 +97,7 @@
       },
       "rea_inventory": {
         "exit_code": 0,
-        "evidence_id": "ev_9e4daa0e18a7f7f2818b853bd54953f9b1fa2e285244c958478984a690abe4e0",
+        "evidence_id": "ev_36d01e6959693ee43d4b51394fd803a247184841884ef527c66b35a743b6ad05",
         "coverage": {
           "scope": "container-entries",
           "status": "complete"
@@ -107,7 +107,7 @@
       },
       "rea_android_package": {
         "exit_code": 0,
-        "evidence_id": "ev_392e5dbef75a2d0640596dd7b8eab69108032ba2f9f567626e0d4e45fca65157",
+        "evidence_id": "ev_715d09948cfbe6803f2964e43421307a6dd046152ee6dece8149146316793aa8",
         "provider": {
           "id": "jadx",
           "name": "JADX headless",
@@ -119,11 +119,93 @@
       },
       "rea_android_launcher": {
         "exit_code": 0,
-        "evidence_id": "ev_b2c0b359ecbb8420262d2b96a5bea503d52b46a64b1ee36972a7b17a404456ec",
+        "evidence_id": "ev_8388b5d29d1b617b651334e232b546c9056970e2f58a98fd4aab7e65b5dd6f41",
         "matches": [
           "dev.vemodalen.shieldfixture.MainActivity"
         ],
         "coverage": "complete"
+      }
+    },
+    {
+      "artifact": "baseline.aab",
+      "sha256": "6c7e94e1f6fb76806ccc5dcc25dcaf81e980790679c1dc75b660f7557a7cb595",
+      "shield_exit_code": 1,
+      "shield_findings": [
+        {
+          "code": "denied-path",
+          "member": "base/assets/internal/config.dat",
+          "detail": "Member matches a release policy path"
+        },
+        {
+          "code": "embedded-credential",
+          "member": "base/assets/internal/config.dat",
+          "detail": "Credential field with an inline value"
+        },
+        {
+          "code": "denied-path",
+          "member": "base/assets/internal/model.dat",
+          "detail": "Member matches a release policy path"
+        },
+        {
+          "code": "model-asset",
+          "member": "base/assets/internal/model.dat",
+          "detail": "Model path or file signature"
+        },
+        {
+          "code": "denied-path",
+          "member": "base/assets/internal/rules.json",
+          "detail": "Member matches a release policy path"
+        }
+      ],
+      "shield_coverage": {
+        "files": 9,
+        "fully_read": 9,
+        "partially_read": 0,
+        "skipped": 0,
+        "bytes_read": 2826,
+        "bytes_budgeted": 2826,
+        "nested_archives": 0,
+        "complete": true
+      },
+      "rea_inventory": {
+        "exit_code": 0,
+        "evidence_id": "ev_660af733950a7abc2be39bfe0cd7ecc333cbbd90cc1d8b53f4e65549d6959f40",
+        "coverage": {
+          "scope": "container-entries",
+          "status": "complete"
+        },
+        "listed_control_assets": [
+          "base/assets/internal/config.dat",
+          "base/assets/internal/model.dat",
+          "base/assets/internal/rules.json"
+        ],
+        "listed_public_asset": true
+      }
+    },
+    {
+      "artifact": "protected.aab",
+      "sha256": "70e6ca057477551eabed6fdfe568e322d64a41bc399e6377a6cebf903472ddc2",
+      "shield_exit_code": 0,
+      "shield_findings": [],
+      "shield_coverage": {
+        "files": 6,
+        "fully_read": 6,
+        "partially_read": 0,
+        "skipped": 0,
+        "bytes_read": 2691,
+        "bytes_budgeted": 2691,
+        "nested_archives": 0,
+        "complete": true
+      },
+      "rea_inventory": {
+        "exit_code": 0,
+        "evidence_id": "ev_491c9dcb89349a831fb8d9ddfcfeb942ac668d11905c1e1c089cce1ffbcd8ace",
+        "coverage": {
+          "scope": "container-entries",
+          "status": "complete"
+        },
+        "listed_control_assets": [],
+        "listed_public_asset": true
       }
     },
     {
@@ -208,5 +290,28 @@
         "listed_public_asset": true
       }
     }
-  ]
+  ],
+  "release_gate_batches": {
+    "protected": {
+      "exit_code": 0,
+      "policy_sha256": "5659de19ddebcf12250109e5b5006d7251bfe412e822b3e9e0b385d03de71fd0",
+      "artifacts": {
+        "protected.apk": "pass",
+        "protected.aab": "pass",
+        "protected.ipa": "pass"
+      }
+    },
+    "mixed": {
+      "exit_code": 1,
+      "policy_sha256": "5659de19ddebcf12250109e5b5006d7251bfe412e822b3e9e0b385d03de71fd0",
+      "artifacts": {
+        "baseline.apk": "blocked",
+        "protected.apk": "pass",
+        "baseline.aab": "blocked",
+        "protected.aab": "pass",
+        "baseline.ipa": "blocked",
+        "protected.ipa": "pass"
+      }
+    }
+  }
 }

@@ -18,6 +18,14 @@ python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/interna
 
 ## REA 实测
 
-REA 7.0.0 在两份基线样本中各列出 3 项测试资产，在移除这些资产后的样本中各列出 0 项。Vemo Shield 拦截了两份基线，通过了两份精简样本。REA/JADX 在前后两个 Android APK 中均识别到了 `MainActivity`。
+REA 7.0.0 检查了 APK、AAB 和 IPA 三组共 6 个样本，每个基线包检出 3 项测试资产，每个精简包检出 0 项。发布门禁拦截全部基线包，放行全部精简包。REA/JADX 在前后两个 Android APK 中均识别到了 `MainActivity`。
 
-Android 样本经 `apksigner` 验签。iOS 样本是用于静态资源检查的未签名 IPA 结构归档。结果覆盖这组样本的打包资产可见性，真机安装、iOS 签名和运行时行为待验证。
+APK 样本经 `apksigner` 验签，AAB 样本经 `bundletool validate` 校验。iOS 样本是用于静态资源检查的未签名 IPA 结构归档。结果覆盖这组样本的打包资产可见性，真机安装、iOS 签名和运行时行为待验证。
+
+## 接入发布流水线
+
+把 JSON 策略提交到应用仓库，在 Gradle 打包或 Xcode 导出后、上传前执行。确需随包分发的离线模型，可按包内路径和 SHA-256 审批。凭证、禁止路径和扫描缺口仍会拦截发布。 [策略字段与接入示例](docs/release-gate.md)
+
+```bash
+vemo-shield-release --policy release-policy.json app-release.aab App.ipa > exposure-report.json
+```

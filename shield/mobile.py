@@ -19,6 +19,8 @@ import zlib
 
 
 MIB = 1024 * 1024
+DEFAULT_MEMBER_BYTES = 8 * MIB
+DEFAULT_TOTAL_BYTES = 128 * MIB
 MAX_ENTRIES = 100_000
 MODEL_EXTENSIONS = {".onnx", ".tflite", ".gguf", ".safetensors", ".mlmodel", ".ort", ".pt", ".pth"}
 MODEL_DIRECTORIES = (".mlmodelc", ".mlpackage")
@@ -63,10 +65,20 @@ class Report:
     sha256: str
     findings: list[Finding] = field(default_factory=list)
     coverage: Coverage = field(default_factory=Coverage)
+    model_digests: dict[str, str] = field(default_factory=dict, repr=False)
 
     def add(self, code: str, member: str, detail: str) -> None:
         """Record a finding with a fixed description and no matched value."""
         self.findings.append(Finding(code, member, detail))
+
+    def payload(self) -> dict:
+        """Preserve the public scanner report shape for both CLI entry points."""
+        return {
+            "format": self.format,
+            "sha256": self.sha256,
+            "findings": [asdict(finding) for finding in self.findings],
+            "coverage": {**asdict(self.coverage), "complete": self.coverage.complete},
+        }
 
 
 def package_format(path: Path, names: set[str]) -> str:
@@ -106,7 +118,8 @@ def is_safetensors(data: bytes) -> bool:
     )
 
 
-def inspect_member(report: Report, member: str, data: bytes, denied_paths: tuple[str, ...]) -> None:
+def inspect_member(report: Report, member: str, data: bytes, denied_paths: tuple[str, ...],
+                   *, fully_read: bool = False) -> None:
     """Classify visible model, credential and debug material without printing its bytes."""
     normalized = member.casefold()
     parts = normalized.split("/")
@@ -120,6 +133,8 @@ def inspect_member(report: Report, member: str, data: bytes, denied_paths: tuple
     if (suffix in MODEL_EXTENSIONS or any(p.endswith(MODEL_DIRECTORIES) for p in parts)
             or data.startswith(b"GGUF") or data[4:8] == b"TFL3" or is_safetensors(data)):
         report.add("model-asset", member, "Model path or file signature")
+        if fully_read:
+            report.model_digests[member] = hashlib.sha256(data).hexdigest()
     if basename == "mapping.txt" or basename.endswith(".js.map") or suffix in {".pdb", ".dbg"} or any(
             p.endswith(".dsym") for p in parts):
         report.add("debug-artifact", member, "Debug symbols, source map or obfuscation mapping")
@@ -140,7 +155,7 @@ def safe_member_name(member: str) -> bool:
             and not re.search(r"[\\:\x00-\x1f\x7f]", member))
 
 
-def audit(path: Path, *, max_member_bytes: int = 8 * MIB, max_total_bytes: int = 128 * MIB,
+def audit(path: Path, *, max_member_bytes: int = DEFAULT_MEMBER_BYTES, max_total_bytes: int = DEFAULT_TOTAL_BYTES,
           denied_paths: tuple[str, ...] = ()) -> Report:
     """Stream bounded member prefixes from a ZIP, preserving coverage and policy evidence."""
     if min(max_member_bytes, max_total_bytes) < 1:
@@ -206,7 +221,8 @@ def scan_member(archive: zipfile.ZipFile, entry: zipfile.ZipInfo, report: Report
         inspect_member(report, member, b"", patterns)
         return
     coverage.bytes_read += len(data)
-    if len(data) == entry.file_size:
+    fully_read = len(data) == entry.file_size
+    if fully_read:
         coverage.fully_read += 1
     else:
         coverage.partially_read += 1
@@ -214,7 +230,7 @@ def scan_member(archive: zipfile.ZipFile, entry: zipfile.ZipInfo, report: Report
     if Path(member.casefold()).suffix in ARCHIVE_EXTENSIONS or data.startswith(ARCHIVE_SIGNATURES):
         coverage.nested_archives += 1
         report.add("nested-archive", member, "Nested archive contents were not inspected")
-    inspect_member(report, member, data, patterns)
+    inspect_member(report, member, data, patterns, fully_read=fully_read)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -222,8 +238,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("package", type=Path, help="APK, AAB or IPA file")
     parser.add_argument("--fail-on-warning", action="store_true", help="Return 1 for any finding")
-    parser.add_argument("--max-member-bytes", type=int, default=8 * MIB)
-    parser.add_argument("--max-total-bytes", type=int, default=128 * MIB)
+    parser.add_argument("--max-member-bytes", type=int, default=DEFAULT_MEMBER_BYTES)
+    parser.add_argument("--max-total-bytes", type=int, default=DEFAULT_TOTAL_BYTES)
     parser.add_argument("--deny-path", action="append", default=[], help="Case-insensitive member path glob")
     args = parser.parse_args(argv)
     try:
@@ -232,9 +248,7 @@ def main(argv: list[str] | None = None) -> int:
     except PACKAGE_READ_ERRORS as error:
         print(json.dumps({"error": str(error)}, ensure_ascii=True), file=sys.stderr)
         return 2
-    payload = asdict(report)
-    payload["coverage"]["complete"] = report.coverage.complete
-    print(json.dumps(payload, indent=2, ensure_ascii=True))
+    print(json.dumps(report.payload(), indent=2, ensure_ascii=True))
     return int(args.fail_on_warning and bool(report.findings))
 
 

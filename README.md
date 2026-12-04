@@ -24,9 +24,17 @@ Use `python -m pip install .` to install the `vemo-shield` command. Use `--max-m
 
 ## What the benchmark measured
 
-REA 7.0.0 inventoried two signed synthetic Android APKs and two unsigned IPA-shaped resource archives. Its inventory listed all three control assets in each baseline and zero in each asset-minimized variant. The scanner blocked both baselines and passed both asset-minimized variants. REA/JADX found `MainActivity` in both APKs.
+REA 7.0.0 inventoried six fixtures spanning signed Android APKs, Android App Bundles validated with `bundletool`, and unsigned IPA-shaped resource archives. Its inventory listed all three control assets in each baseline and zero in each asset-minimized variant. The release gate blocked all baselines and passed all minimized variants. REA/JADX found `MainActivity` in both APKs.
 
 This is a pre-release static audit. Keep high-value models, keys and proprietary decision logic on infrastructure you control when your architecture allows it. The scanner checks archive contents for known patterns and records incomplete reads. Installer compatibility, iOS signing and runtime behavior require platform verification.
+
+## Gate a release in CI
+
+Commit a JSON policy and run the gate on the exact files your pipeline will upload. You can scan multiple platforms in one invocation. [Policy reference and Gradle/Xcode examples](docs/release-gate.md)
+
+```bash
+vemo-shield-release --policy release-policy.json app-release.aab App.ipa > exposure-report.json
+```
 
 ## Tests
 

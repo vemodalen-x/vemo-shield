@@ -10,6 +10,9 @@ import sys
 from build_fixtures import BASE, PRIVATE
 
 
+ASSET_PREFIXES = {".apk": "assets/", ".aab": "base/assets/", ".ipa": "Payload/ShieldFixture.app/assets/"}
+
+
 def run(command, evidence_path):
     """Keep the raw tool output locally and return the observed exit code and JSON."""
     result = subprocess.run(command, cwd=BASE.parent, capture_output=True, encoding="utf-8", timeout=90)
@@ -29,7 +32,7 @@ def verify_artifact(artifact, rea, evidence_dir):
     """Compare the full container inventory and release audit for one fixture."""
     sha256 = hashlib.sha256(artifact.read_bytes()).hexdigest()
     baseline = artifact.stem == "baseline"
-    prefix = "assets/" if artifact.suffix == ".apk" else "Payload/ShieldFixture.app/assets/"
+    prefix = ASSET_PREFIXES[artifact.suffix]
     private_paths = {prefix + name for name in PRIVATE}
     expected = private_paths if baseline else set()
 
@@ -98,25 +101,52 @@ def verify_artifact(artifact, rea, evidence_dir):
     return summary
 
 
+def verify_gate(artifacts, samples, evidence_dir):
+    """Run clean and mixed release batches and verify each package's report identity."""
+    digests = {sample["artifact"]: sample["sha256"] for sample in samples}
+    batches = (("protected", [path for path in artifacts if path.stem == "protected"], 0), ("mixed", artifacts, 1))
+    evidence = {}
+    for name, paths, expected_exit in batches:
+        command = [sys.executable, "-m", "shield.release", "--policy", str(BASE / "release-policy.json"),
+                   *map(str, paths)]
+        exit_code, report = run(command, evidence_dir / f"batch-{name}.json")
+        require(exit_code == expected_exit, f"Unexpected status for {name} release batch")
+        require(len(report["artifacts"]) == len(paths), f"Missing package results for {name} release batch")
+        statuses = {}
+        for path, result in zip(paths, report["artifacts"], strict=True):
+            expected_status = "blocked" if path.stem == "baseline" else "pass"
+            require(Path(result["artifact"]).name == path.name and result["sha256"] == digests[path.name],
+                    f"Wrong gate report identity for {path.name}")
+            require(result["status"] == expected_status, f"Wrong gate result for {path.name}")
+            statuses[path.name] = result["status"]
+        evidence[name] = {"exit_code": exit_code, "policy_sha256": report["policy_sha256"], "artifacts": statuses}
+    return evidence
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--rea-entry", type=Path, required=True, help="Path to the pinned REA package scripts/rea.mjs")
     parser.add_argument("--fixtures", type=Path, default=BASE / "out")
     parser.add_argument("--summary", type=Path, default=BASE / "out" / "results.json")
+    parser.add_argument("--include-aab", action="store_true", help="Also require and inspect both AAB fixtures")
     args = parser.parse_args()
     rea = ["node", str(args.rea_entry.resolve())]
     version = subprocess.check_output([*rea, "--version"], text=True).strip()
     require(version == "7.0.0", f"Expected REA 7.0.0, got {version}")
+    extensions = ("apk", "aab", "ipa") if args.include_aab else ("apk", "ipa")
     artifacts = [args.fixtures.resolve() / f"{variant}.{extension}"
-                 for extension in ("apk", "ipa") for variant in ("baseline", "protected")]
+                 for extension in extensions for variant in ("baseline", "protected")]
     evidence_dir = args.fixtures.resolve() / "evidence"
     evidence_dir.mkdir(exist_ok=True)
+    samples = [verify_artifact(artifact, rea, evidence_dir) for artifact in artifacts]
+    android = "signed Android APKs and unsigned AABs" if args.include_aab else "signed Android APKs"
     summary = {
         "rea_version": version,
         "node_version": subprocess.check_output(["node", "--version"], text=True).strip(),
         "platform": sys.platform,
-        "scope": "Signed synthetic Android APKs and unsigned IPA-shaped resource archives",
-        "samples": [verify_artifact(artifact, rea, evidence_dir) for artifact in artifacts],
+        "scope": f"Synthetic {android}, plus unsigned IPA-shaped resource archives",
+        "samples": samples,
+        "release_gate_batches": verify_gate(artifacts, samples, evidence_dir),
     }
     args.summary.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(f"Verified {len(artifacts)} artifacts. Summary: {args.summary}")
