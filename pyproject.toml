@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "vemo-shield"
-version = "0.4.0rc2"
-description = "Mobile release IP exposure audit for APK, AAB and IPA artifacts"
+version = "0.5.0"
+description = "Mobile release audit and encrypted delivery for APK, AAB and IPA artifacts"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
@@ -13,6 +13,7 @@ dependencies = []
 [project.scripts]
 vemo-shield = "shield.mobile:main"
 vemo-shield-release = "shield.release:main"
+vemo-shield-transfer = "shield.transfer:main"
 
 [tool.setuptools]
 packages = ["shield"]

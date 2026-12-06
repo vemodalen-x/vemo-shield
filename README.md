@@ -1,8 +1,10 @@
 # Vemo Shield
 
-**Catch model assets and embedded credentials before shipping a mobile release.**
+**Audit mobile release packages and encrypt them for named recipients.**
 
 Vemo Shield audits Android APK/AAB and iOS IPA files locally. It checks model paths and file signatures, inline credential patterns, signing material, debug artifacts and project-specific paths. A JSON report ties each finding to the package SHA-256 and records scan coverage. The CLI uses Python 3.10+ and has no runtime dependencies.
+
+The transfer command uses age 1.4+ to seal a package for recipients' public keys and restore its original bytes. A JSON release policy can block sealing when an audit fails. [Encrypted delivery guide](docs/transfer.md)
 
 [简体中文](README.zh-CN.md) · [REA benchmark](benchmark/README.md) · [Results JSON](benchmark/results.json)
 

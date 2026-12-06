@@ -1,0 +1,132 @@
+{
+  "age_version": "v1.4.0",
+  "rea_version": "7.0.0",
+  "platform": "win32",
+  "samples": [
+    {
+      "file": "ApiDemos-debug.apk",
+      "format": "apk",
+      "license": "Apache-2.0",
+      "source": "https://github.com/appium/android-apidemos/releases/tag/v6.0.18",
+      "upstream_sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "source_bytes": 6521217,
+      "encrypted_bytes": 6524460,
+      "envelope_sha256": "75a7c37410bee588ea870e7a56ee49f77de3c7161e38ece00340fcaab63cc66e",
+      "restored_sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+      "restored_bytes_identical": true,
+      "native_age_interop": true,
+      "negative_cases": {
+        "wrong_identity": {
+          "exit_code": 2,
+          "output_created": false
+        },
+        "tampered_tail": {
+          "exit_code": 2,
+          "output_created": false
+        },
+        "truncated_tail": {
+          "exit_code": 2,
+          "output_created": false
+        },
+        "wrong_expected_sha256": {
+          "exit_code": 2,
+          "output_created": false
+        }
+      },
+      "policy_transfer": {
+        "policy_sha256": "06b56d3bc5b4f8c154e000bdfe68f6bce74a1f05be8b3fd157890e2ef3b5fb1e",
+        "max_member_bytes": 33554432,
+        "exit_code": 1,
+        "status": "blocked",
+        "envelope_created": false
+      },
+      "shield_audit": {
+        "reports_equal": true,
+        "finding_codes": [
+          "nested-archive"
+        ],
+        "coverage_complete": false
+      },
+      "rea": {
+        "original": {
+          "format": "apk",
+          "member_count": 870,
+          "evidence_id": "ev_1f47547de3c0d5cde02275e9a32ade9224361cc8505e1c428a2ecfb1d97345d0"
+        },
+        "restored": {
+          "format": "apk",
+          "member_count": 870,
+          "evidence_id": "ev_1f47547de3c0d5cde02275e9a32ade9224361cc8505e1c428a2ecfb1d97345d0"
+        },
+        "inventories_equal": true,
+        "encrypted_inspection_exit": 1
+      },
+      "android_signature_verified": true
+    },
+    {
+      "file": "termoso-0.12.1-ios.ipa",
+      "format": "ipa",
+      "license": "AGPL-3.0",
+      "source": "https://github.com/termoso/termoso/releases/tag/v0.12.1",
+      "upstream_sha256": "91753f0931aaeeb5717da6269f4ee9106f657c42f616236ddae4d6252a5a93c2",
+      "source_bytes": 8958320,
+      "encrypted_bytes": 8962155,
+      "envelope_sha256": "b04e92a052e9d9c72204f1a00a8b45639584cd8197bfadf7274095891a0b608e",
+      "restored_sha256": "91753f0931aaeeb5717da6269f4ee9106f657c42f616236ddae4d6252a5a93c2",
+      "restored_bytes_identical": true,
+      "native_age_interop": true,
+      "negative_cases": {
+        "wrong_identity": {
+          "exit_code": 2,
+          "output_created": false
+        },
+        "tampered_tail": {
+          "exit_code": 2,
+          "output_created": false
+        },
+        "truncated_tail": {
+          "exit_code": 2,
+          "output_created": false
+        },
+        "wrong_expected_sha256": {
+          "exit_code": 2,
+          "output_created": false
+        }
+      },
+      "policy_transfer": {
+        "policy_sha256": "06b56d3bc5b4f8c154e000bdfe68f6bce74a1f05be8b3fd157890e2ef3b5fb1e",
+        "max_member_bytes": 33554432,
+        "exit_code": 0,
+        "status": "sealed",
+        "envelope_created": true
+      },
+      "shield_audit": {
+        "reports_equal": true,
+        "finding_codes": [
+          "partial-member"
+        ],
+        "coverage_complete": false
+      },
+      "rea": {
+        "original": {
+          "format": "ipa",
+          "member_count": 9,
+          "evidence_id": "ev_a213981761fc1f012fe9a7865a91e29596ecbeb13b341149f55739b6d652d7fe"
+        },
+        "restored": {
+          "format": "ipa",
+          "member_count": 9,
+          "evidence_id": "ev_a213981761fc1f012fe9a7865a91e29596ecbeb13b341149f55739b6d652d7fe"
+        },
+        "inventories_equal": true,
+        "encrypted_inspection_exit": 1
+      },
+      "ios_package": {
+        "platform": "iphoneos",
+        "bundle_id": "com.termoso.ios",
+        "macho_bytes": 19484136,
+        "embedded_profile_present": false
+      }
+    }
+  ]
+}

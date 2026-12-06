@@ -22,3 +22,16 @@ python benchmark/verify.py --include-aab --rea-entry /path/to/rea-agents/scripts
 ```
 
 The `--bundletool-jar`, `--bundle-aapt2` and `--include-aab` options extend the APK and IPA benchmark to AAB. The runner executes `inspect-artifact` on each package, checks the APK launcher with `inspect-android-package` and `search-android-classes`, and exercises the release gate on both batches. It retains raw JSON and a summary under `benchmark/out/`. A new signing key or build environment may change Android artifact hashes.
+
+## Encrypted delivery with real release artifacts
+
+Download `ApiDemos-debug.apk` and `termoso-0.12.1-ios.ipa` from the linked releases. The transfer benchmark verifies their upstream SHA-256 before sealing, then compares the bytes, audit and REA inventory after restoration and tests altered ciphertext, truncation, a wrong recipient key and a wrong expected digest. The original and restored APK are checked with Android SDK `apksigner`. The IPA probe checks the native iPhoneOS executable metadata and static package inventory. [Appium APK release](https://github.com/appium/android-apidemos/releases/tag/v6.0.18) · [Termoso IPA release](https://github.com/termoso/termoso/releases/tag/v0.12.1) · [Transfer results](transfer-results.json)
+
+```bash
+python benchmark/verify_transfer.py --samples /path/to/downloads \
+  --age /path/to/age --rea-entry /path/to/rea-agents/scripts/rea.mjs \
+  --java /path/to/java --apksigner /path/to/android-sdk/build-tools/35.0.0/lib/apksigner.jar \
+  --summary benchmark/out/transfer-results.json
+```
+
+The verifier uses age and REA 7.0.0, and expects `age-keygen` beside `age`. Use `--transfer` with the installed console script to validate a built wheel. The sample apps are used locally, and only the evidence summary accompanies the Shield release.

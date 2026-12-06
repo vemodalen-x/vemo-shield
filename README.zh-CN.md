@@ -1,8 +1,10 @@
 # Vemo Shield
 
-**在移动应用发布前发现误打包的模型、凭证和内部资源。**
+**在移动应用发布前审计资产，并为指定收件人加密安装包。**
 
 Vemo Shield 在本地审计 Android APK/AAB 和 iOS IPA。它检测模型路径及文件头、内嵌凭证特征、签名材料和调试产物，也支持按项目配置禁止打包的路径。报告记录安装包 SHA-256、告警和扫描覆盖情况，供 CI 判断是否放行。运行只需 Python 3.10+。
+
+加密交付使用 `age` 1.4+。收件人用自己的私钥解密，恢复原安装包和原有签名数据。可把发布策略接入加密步骤，审计不通过就停止交付。 [加密交付指南](docs/transfer.md)
 
 [English](README.md) · [REA 验证方法](benchmark/README.md) · [实测结果 JSON](benchmark/results.json)
 
