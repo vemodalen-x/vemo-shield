@@ -11,7 +11,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
-from tempfile import NamedTemporaryFile
+from tempfile import NamedTemporaryFile, TemporaryFile
 from typing import BinaryIO, Iterator
 import zipfile
 
@@ -23,6 +23,22 @@ AGE_HEADER = b"age-encryption.org/v1\n"
 RECIPIENT = re.compile(r"age1pq1[0-9a-z]+")
 IDENTITY = re.compile(rb"AGE-SECRET-KEY-PQ-1[0-9A-Z]+")
 MAX_IDENTITY_BYTES = 64 * 1024
+
+
+def resolve_age(executable: str) -> str | None:
+    """Use an explicit tool path or an absolute PATH directory, skipping implicit CWD lookup."""
+    path = Path(executable)
+    if path.name != executable:
+        candidates = [path.absolute()]
+    else:
+        folders = map(Path, os.get_exec_path())
+        candidates = [folder / path for folder in folders if folder.is_absolute()]
+    for candidate in candidates:
+        if os.name == "nt" and candidate.suffix.lower() != ".exe":
+            candidate = candidate.with_name(candidate.name + ".exe")
+        if candidate.is_file() and os.access(candidate, os.X_OK):
+            return str(candidate)
+    return None
 
 
 def inspect_package(path: Path, stream: BinaryIO) -> str:
@@ -120,13 +136,15 @@ def restore(age: str, envelope: Path, destination: Path, identity: Path, expecte
     """Publish an installable-format output only after age and package checks finish."""
     if not envelope.is_file():
         raise ValueError("The encrypted input must be a readable file")
+    if os.path.lexists(destination):
+        raise FileExistsError(f"Output already exists: {destination}")
     if expected_hash is not None:
         expected_hash = expected_hash.lower()
         if not SHA256.fullmatch(expected_hash):
             raise ValueError("Expected SHA-256 must contain 64 hexadecimal digits")
     keys = native_identity(identity)
     command = [age, "--decrypt", "--identity", "-", str(envelope.absolute())]
-    with pending_output(destination) as package:
+    with TemporaryFile(mode="w+b") as package:
         result = subprocess.run(command, input=keys, stdout=package, stderr=subprocess.DEVNULL)
         if result.returncode != 0:
             raise ValueError("age authentication or decryption failed")
@@ -135,6 +153,8 @@ def restore(age: str, envelope: Path, destination: Path, identity: Path, expecte
         digest = package_digest(package)
         if expected_hash is not None and digest != expected_hash:
             raise ValueError("Restored package SHA-256 differs from the expected digest")
+        with pending_output(destination) as output:
+            shutil.copyfileobj(package, output, length=MIB)
     return {"status": "restored", "format": kind, "package_sha256": digest}
 
 
@@ -156,7 +176,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     try:
-        age = shutil.which(args.age)
+        age = resolve_age(args.age)
         if age is None:
             raise ValueError("age was not found. Install age 1.4 or later, or supply --age PATH.")
         if args.command == "seal":

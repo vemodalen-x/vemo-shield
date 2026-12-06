@@ -2,11 +2,21 @@
 
 **Audit mobile release packages and encrypt them for named recipients.**
 
-Vemo Shield audits Android APK/AAB and iOS IPA files locally. It checks model paths and file signatures, inline credential patterns, signing material, debug artifacts and project-specific paths. A JSON report ties each finding to the package SHA-256 and records scan coverage. The CLI uses Python 3.10+ and has no runtime dependencies.
+Vemo Shield audits Android APK/AAB and iOS IPA files locally. It checks model paths and file signatures, inline credential patterns, signing material, debug artifacts and project-specific paths. A JSON report ties each finding to the package SHA-256 and records scan coverage. The audit commands run on Python 3.10+ with the standard library.
 
 The transfer command uses age 1.4+ to seal a package for recipients' public keys and restore its original bytes. A JSON release policy can block sealing when an audit fails. [Encrypted delivery guide](docs/transfer.md)
 
-[简体中文](README.zh-CN.md) · [REA benchmark](benchmark/README.md) · [Results JSON](benchmark/results.json)
+[Download the release](https://github.com/vemodalen-x/vemo-shield/releases/latest) · [Installation](docs/installation.md) · [简体中文](README.zh-CN.md) · [Benchmark and evidence](benchmark/README.md)
+
+## Install and check
+
+The Windows x64 ZIP includes age and the Python wheel. On macOS and Linux, install the wheel and age 1.4+ for encrypted delivery. Run the commands below after installing the wheel. [Download and setup instructions](docs/installation.md)
+
+```text
+python -m shield.mobile --help
+python -m shield.release --help
+python -m shield.transfer --help
+```
 
 ## Run an audit
 
@@ -28,7 +38,7 @@ Use `python -m pip install .` to install the `vemo-shield` command. Use `--max-m
 
 REA 7.0.0 inventoried six fixtures spanning signed Android APKs, Android App Bundles validated with `bundletool`, and unsigned IPA-shaped resource archives. Its inventory listed all three control assets in each baseline and zero in each asset-minimized variant. The release gate blocked all baselines and passed all minimized variants. REA/JADX found `MainActivity` in both APKs.
 
-This is a pre-release static audit. Keep high-value models, keys and proprietary decision logic on infrastructure you control when your architecture allows it. The scanner checks archive contents for known patterns and records incomplete reads. Installer compatibility, iOS signing and runtime behavior require platform verification.
+The authenticated delivery benchmark restored the original bytes of a public Android APK and a public iPhoneOS IPA. Android SDK `apksigner` verified the recovered APK. The negative cases cover a wrong key, altered or truncated ciphertext and a mismatched expected hash. Encryption protects packages in storage and transit. After decryption, the original app and its contents are available to the recipient. [Transfer test results](benchmark/transfer-results.json)
 
 ## Gate a release in CI
 

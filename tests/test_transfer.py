@@ -10,10 +10,39 @@ import unittest
 from unittest.mock import patch
 import zipfile
 
-from shield.transfer import AGE_HEADER, main, pending_output, seal
+from shield.transfer import AGE_HEADER, main, pending_output, resolve_age, restore, seal
 
 
 class OutputTests(unittest.TestCase):
+    def test_implicit_age_lookup_uses_only_absolute_path_entries(self):
+        with tempfile.TemporaryDirectory() as directory:
+            file = Path(directory) / ("age.exe" if os.name == "nt" else "age")
+            file.touch()
+            file.chmod(0o755)
+            with patch("shield.transfer.os.get_exec_path", return_value=["", ".", "relative/bin"]):
+                self.assertIsNone(resolve_age("age"))
+                self.assertEqual(resolve_age(str(file)), str(file))
+            with patch("shield.transfer.os.get_exec_path", return_value=[".", directory]):
+                self.assertEqual(resolve_age("age"), str(file))
+
+    def test_failed_backend_never_stages_plaintext_in_destination_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            envelope = root / "fixture.age"
+            envelope.write_bytes(AGE_HEADER)
+
+            def unsuccessful_backend(command, *, input, stdout, stderr):
+                stdout.write(b"partial simulated output")
+                self.assertEqual(list(root.iterdir()), [envelope])
+                return subprocess.CompletedProcess(command, 1)
+
+            with patch("shield.transfer.native_identity", return_value=b"test identity"), patch(
+                "shield.transfer.subprocess.run", side_effect=unsuccessful_backend
+            ):
+                with self.assertRaisesRegex(ValueError, "authentication"):
+                    restore("age", envelope, root / "restore.apk", root / "fixture.key", None)
+            self.assertEqual(list(root.iterdir()), [envelope])
+
     def test_concurrent_output_does_not_replace_existing_file(self):
         with tempfile.TemporaryDirectory() as sandbox:
             path = Path(sandbox) / "package.age"

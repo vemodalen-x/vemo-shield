@@ -6,7 +6,17 @@ Vemo Shield 在本地审计 Android APK/AAB 和 iOS IPA。它检测模型路径�
 
 加密交付使用 `age` 1.4+。收件人用自己的私钥解密，恢复原安装包和原有签名数据。可把发布策略接入加密步骤，审计不通过就停止交付。 [加密交付指南](docs/transfer.md)
 
-[English](README.md) · [REA 验证方法](benchmark/README.md) · [实测结果 JSON](benchmark/results.json)
+[GitHub Releases 下载](https://github.com/vemodalen-x/vemo-shield/releases/latest) · [完整安装说明](docs/installation.md) · [加密交付操作](docs/transfer.md) · [实测报告](benchmark/README.md) · [English](README.md)
+
+## 安装
+
+Windows x64 可直接下载包含 `age` 和 Python wheel 的 ZIP。macOS 与 Linux 可安装同一个 wheel，加密交付另需安装 age 1.4+。三个命令的帮助输出可用于确认安装。 [安装、校验与故障排查](docs/installation.md#中文)
+
+```text
+python -m shield.mobile --help
+python -m shield.release --help
+python -m shield.transfer --help
+```
 
 ## 快速开始
 
@@ -23,6 +33,8 @@ python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/interna
 REA 7.0.0 检查了 APK、AAB 和 IPA 三组共 6 个样本，每个基线包检出 3 项测试资产，每个精简包检出 0 项。发布门禁拦截全部基线包，放行全部精简包。REA/JADX 在前后两个 Android APK 中均识别到了 `MainActivity`。
 
 APK 样本经 `apksigner` 验签，AAB 样本经 `bundletool validate` 校验。iOS 样本是用于静态资源检查的未签名 IPA 结构归档。结果覆盖这组样本的打包资产可见性，真机安装、iOS 签名和运行时行为待验证。
+
+加密交付另用从上游下载的真实 APK 与 iPhoneOS IPA 完成复测。授权解密能恢复原始字节，Android 恢复件通过验签。加密覆盖存储与传输，收件人解密后可读取原包内容。 [真实安装包加密报告](benchmark/transfer-results.json)
 
 ## 接入发布流水线
 

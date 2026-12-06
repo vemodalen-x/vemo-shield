@@ -10,7 +10,7 @@ from setup_age_ci import ASSETS
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    "README.md", "README.zh-CN.md", "docs/release-0.5.0.md", "docs/release-gate.md", "docs/transfer.md",
+    "README.md", "README.zh-CN.md", "docs/release-0.5.1.md", "docs/installation.md", "docs/release-gate.md", "docs/transfer.md",
     "benchmark/README.md", "benchmark/results.json", "benchmark/transfer-results.json",
 )
 

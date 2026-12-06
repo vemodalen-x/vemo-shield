@@ -4,10 +4,9 @@ Vemo Shield 面向开发团队的安装包交付流程。它可在 APK、AAB 或
 
 ## Windows x64 分发包
 
-解压到本地目录。分发包含 Python wheel、官方 `age.exe` 和 `age-keygen.exe`、实测摘要及第三方许可证。使用 Python 3.10+ 安装，在该目录打开 PowerShell。
+解压后按安装说明建立 `.venv`。分发包含 Python wheel、官方 `age.exe` 和 `age-keygen.exe`、实测摘要及第三方许可证。以下 PowerShell 命令在解压目录运行。 [安装说明](installation.md)
 
 ```powershell
-python -m pip install --no-deps .\vemo_shield-0.5.0-py3-none-any.whl
 $age = (Resolve-Path .\age\age.exe).Path
 & .\age\age-keygen.exe -o recipient.key
 $recipient = & .\age\age-keygen.exe -y recipient.key
@@ -20,7 +19,7 @@ $recipient = & .\age\age-keygen.exe -y recipient.key
 `--policy` 可选。非零退出代表交付失败，审核通过时报告会记录策略、明文和密文的 SHA-256。输出路径需是新文件。
 
 ```powershell
-python -m shield.transfer --age $age seal .\app-release.apk .\app-release.apk.age --recipient $recipient --policy .\release-policy.json
+.\.venv\Scripts\python.exe -m shield.transfer --age $age seal .\app-release.apk .\app-release.apk.age --recipient $recipient --policy .\release-policy.json
 ```
 
 将 `.age` 发送给收件人。若需验证交付件与某次构建一致，另通过可信渠道传递报告中的 `package_sha256`。 `.age` 也能由兼容的 age CLI 解密。 [发布策略说明](release-gate.md)
@@ -30,8 +29,21 @@ python -m shield.transfer --age $age seal .\app-release.apk .\app-release.apk.ag
 把 `EXPECTED_SHA256` 替换为发送方通过可信渠道提供的包哈希。APK、AAB 和 IPA 的恢复流程相同，输出扩展名与原格式一致。解密在收件人控制的目录中运行。密钥错误、密文损坏或哈希不符会返回非零退出码，并保留已有文件。
 
 ```powershell
-python -m shield.transfer --age $age open .\app-release.apk.age .\restored.apk --identity .\recipient.key --expect-sha256 EXPECTED_SHA256
+.\.venv\Scripts\python.exe -m shield.transfer --age $age open .\app-release.apk.age .\restored.apk --identity .\recipient.key --expect-sha256 EXPECTED_SHA256
 ```
+
+### macOS 与 Linux 的 iOS 示例
+
+以下示例假定已安装 wheel、age 和 age-keygen。收件人生成 `recipient.key`，将公钥通过可信渠道交给发送方。发送方命令中的 `RECIPIENT_PUBLIC_KEY` 需要替换为收到的公钥。
+
+```sh
+age-keygen -o recipient.key
+age-keygen -y recipient.key
+.venv/bin/python -m shield.transfer seal App.ipa App.ipa.age --recipient RECIPIENT_PUBLIC_KEY --policy release-policy.json
+.venv/bin/python -m shield.transfer open App.ipa.age restored.ipa --identity recipient.key --expect-sha256 EXPECTED_SHA256
+```
+
+发送方用 `package_sha256` 告知收件人应恢复的包。加密验证确保密文完整性，可信渠道传递的 SHA-256 用于确认发送方指定的原包。恢复过程验证完成后才向目标目录发布文件。
 
 ## 实测范围
 
