@@ -26,7 +26,7 @@ python -m shield.transfer --help
 python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/internal/*'
 ```
 
-严格模式中，`0` 表示通过，`1` 表示发现敏感资产或扫描缺口，`2` 表示输入或参数错误。默认每个成员读取最多 8 MiB，累计最多 128 MiB，可通过 `--max-member-bytes` 和 `--max-total-bytes` 调整。可用 `python -m pip install .` 安装 `vemo-shield` 命令。
+严格模式中，`0` 表示通过，`1` 表示发现敏感资产或扫描缺口，`2` 表示输入或参数错误。v0.6 开发版采用按块扫描，默认每个成员最多读取 32 MiB，每个包累计最多 128 MiB。默认也会扫描一层、不超过 8 MiB 的嵌套 ZIP 类归档。可用 `python -m pip install .` 安装 `vemo-shield` 命令。 [预算与选项](docs/release-gate.md)
 
 ## REA 实测
 

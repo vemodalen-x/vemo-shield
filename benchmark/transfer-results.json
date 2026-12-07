@@ -11,7 +11,7 @@
       "upstream_sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
       "source_bytes": 6521217,
       "encrypted_bytes": 6524460,
-      "envelope_sha256": "2e55b584c4d0dc2b5d76afbefc7700df72ebbfcd441c6033ac606fd32c2eea79",
+      "envelope_sha256": "c186b939a96cf8b5afee4cd45f944b4b08142e1ff362446d16150be699a7effe",
       "restored_sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
       "restored_bytes_identical": true,
       "native_age_interop": true,
@@ -34,18 +34,46 @@
         }
       },
       "policy_transfer": {
-        "policy_sha256": "06b56d3bc5b4f8c154e000bdfe68f6bce74a1f05be8b3fd157890e2ef3b5fb1e",
-        "max_member_bytes": 33554432,
-        "exit_code": 1,
-        "status": "blocked",
-        "envelope_created": false
+        "default": {
+          "policy_sha256": "e30255d57b8cbee2ebd7a9d929dd46504465ffb1cd5c8f177db80180bc49619f",
+          "exit_code": 0,
+          "status": "sealed",
+          "envelope_created": true
+        },
+        "constrained": {
+          "limits": {
+            "max_nested_depth": 0
+          },
+          "policy_sha256": "68d669aa47045f8844f4c6212cc582b99edc0fd5587fc80d3d7b5c578f97049f",
+          "exit_code": 1,
+          "status": "blocked",
+          "envelope_created": false,
+          "findings": [
+            {
+              "code": "nested-archive",
+              "member": "assets/HelloActivity.apk",
+              "detail": "Nested ZIP depth exceeds the configured limit of 0",
+              "decision": "block"
+            }
+          ]
+        }
       },
       "shield_audit": {
         "reports_equal": true,
-        "finding_codes": [
-          "nested-archive"
-        ],
-        "coverage_complete": false
+        "finding_codes": [],
+        "coverage_complete": true,
+        "coverage": {
+          "files": 876,
+          "fully_read": 876,
+          "partially_read": 0,
+          "skipped": 0,
+          "bytes_read": 11672173,
+          "bytes_budgeted": 11672173,
+          "nested_archives": 0,
+          "nested_archives_scanned": 1,
+          "inventory_entries": 876,
+          "complete": true
+        }
       },
       "rea": {
         "original": {
@@ -71,7 +99,7 @@
       "upstream_sha256": "91753f0931aaeeb5717da6269f4ee9106f657c42f616236ddae4d6252a5a93c2",
       "source_bytes": 8958320,
       "encrypted_bytes": 8962155,
-      "envelope_sha256": "ad70311625e28bb2e1dd8306382ab95e514152b474dfac1a36bfb77ddf374594",
+      "envelope_sha256": "8f3b27b74c4ea7e543f8c0cee0e1c423505c0f3cc77680d611e04f327b02d53d",
       "restored_sha256": "91753f0931aaeeb5717da6269f4ee9106f657c42f616236ddae4d6252a5a93c2",
       "restored_bytes_identical": true,
       "native_age_interop": true,
@@ -94,18 +122,46 @@
         }
       },
       "policy_transfer": {
-        "policy_sha256": "06b56d3bc5b4f8c154e000bdfe68f6bce74a1f05be8b3fd157890e2ef3b5fb1e",
-        "max_member_bytes": 33554432,
-        "exit_code": 0,
-        "status": "sealed",
-        "envelope_created": true
+        "default": {
+          "policy_sha256": "e30255d57b8cbee2ebd7a9d929dd46504465ffb1cd5c8f177db80180bc49619f",
+          "exit_code": 0,
+          "status": "sealed",
+          "envelope_created": true
+        },
+        "constrained": {
+          "limits": {
+            "max_member_bytes": 8388608
+          },
+          "policy_sha256": "d143628434b67fa600963090d749eac702ed227c1f681c3c16bf20cb02a28711",
+          "exit_code": 1,
+          "status": "blocked",
+          "envelope_created": false,
+          "findings": [
+            {
+              "code": "partial-member",
+              "member": "Payload/Termoso.app/Termoso",
+              "detail": "Scanned 8,388,608 of 19,484,136 member bytes within the scan limits",
+              "decision": "block"
+            }
+          ]
+        }
       },
       "shield_audit": {
         "reports_equal": true,
-        "finding_codes": [
-          "partial-member"
-        ],
-        "coverage_complete": false
+        "finding_codes": [],
+        "coverage_complete": true,
+        "coverage": {
+          "files": 6,
+          "fully_read": 6,
+          "partially_read": 0,
+          "skipped": 0,
+          "bytes_read": 19698464,
+          "bytes_budgeted": 19698464,
+          "nested_archives": 0,
+          "nested_archives_scanned": 0,
+          "inventory_entries": 8,
+          "complete": true
+        }
       },
       "rea": {
         "original": {

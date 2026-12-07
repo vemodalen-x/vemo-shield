@@ -40,7 +40,7 @@ After activating either virtual environment, the installed aliases are `vemo-shi
 ### Troubleshooting
 
 - `age was not found` means the transfer command needs the executable location. Supply `--age /absolute/path/to/age` before the operation. A native identity from `age-keygen` 1.4+ uses an `age1pq1…` public key.
-- Exit `1` from a policy-controlled seal means the package was blocked. Check the JSON for a denied path, a finding or incomplete coverage. Increase the explicitly reviewed byte limit if a legitimate large member was only partly read. Nested archives remain a coverage gap.
+- Exit `1` from a policy-controlled seal means the package was blocked. Check the JSON for a denied path, a finding or incomplete coverage. Increase the explicitly reviewed byte limit if a legitimate large member was only partly read. The v0.6 development version can inspect ZIP-based archives within its nested limits. [Coverage settings](release-gate.md)
 - Exit `2` indicates an input, authentication, digest or output error. Keep the existing file or pick a fresh output path. On macOS and Linux, the output filesystem needs hard-link support for atomic no-overwrite publication. Restoration uses temporary space for the authenticated package before it is copied to the output directory.
 
 ## 中文

@@ -59,7 +59,7 @@ def compare_audit(original, restored):
     require(reports[0] == reports[1], f"Audit changed after restoring {original.name}")
     report = reports[0]
     return {"reports_equal": True, "finding_codes": sorted({item["code"] for item in report["findings"]}),
-            "coverage_complete": report["coverage"]["complete"]}
+            "coverage_complete": report["coverage"]["complete"], "coverage": report["coverage"]}
 
 
 def inspect_iphoneos_package(path):
@@ -104,21 +104,33 @@ def test_failures(cli, ciphertext, source, identity, wrong_identity, scratch):
 
 
 def verify_policy_transfer(source, scratch, cli, recipient, digest):
-    """Exercise a larger scan budget and ensure it still blocks incomplete coverage."""
+    """Seal with the defaults, then confirm an intentionally constrained scan still blocks."""
     policy = scratch / "policy.json"
-    policy.write_text('{"schema_version":1,"max_member_bytes":33554432}\n', encoding="utf-8")
+    policy.write_text('{"schema_version":1}\n', encoding="utf-8")
     destination = scratch / "audited.age"
     result = capture([*cli, "seal", source, destination, "--recipient", recipient, "--policy", policy])
+    require(result.returncode == 0 and destination.is_file(), f"Default policy blocked {source.name}")
     receipt = json.loads(result.stdout)
+    require(receipt["package_sha256"] == digest, "Audited package hash differs from the upstream hash")
+
     if source.suffix == ".apk":
-        require(result.returncode == 1 and not destination.exists(), "Nested Android archive did not block sealing")
-        require({item["code"] for item in receipt["audit"]["findings"]} == {"nested-archive"},
-                "Unexpected Android policy findings")
+        constrained, code = {"max_nested_depth": 0}, "nested-archive"
     else:
-        require(result.returncode == 0 and destination.is_file() and receipt["package_sha256"] == digest,
-                "Larger member budget did not allow sealing the iOS package")
-    return {"policy_sha256": receipt["policy_sha256"], "max_member_bytes": 33554432,
-            "exit_code": result.returncode, "status": receipt["status"], "envelope_created": destination.exists()}
+        constrained, code = {"max_member_bytes": 8 * 1024 * 1024}, "partial-member"
+    policy.write_text(json.dumps({"schema_version": 1, **constrained}) + "\n", encoding="utf-8")
+    rejected_path = scratch / "blocked.age"
+    rejected = capture([*cli, "seal", source, rejected_path, "--recipient", recipient, "--policy", policy])
+    require(rejected.returncode == 1 and not rejected_path.exists(), f"Coverage gap did not block {source.name}")
+    rejection = json.loads(rejected.stdout)
+    findings = rejection["audit"]["findings"]
+    require({item["code"] for item in findings} == {code}, f"Unexpected policy findings for {source.name}")
+    return {
+        "default": {"policy_sha256": receipt["policy_sha256"], "exit_code": result.returncode,
+                    "status": receipt["status"], "envelope_created": destination.exists()},
+        "constrained": {"limits": constrained, "policy_sha256": rejection["policy_sha256"],
+                        "exit_code": rejected.returncode, "status": rejection["status"],
+                        "envelope_created": rejected_path.exists(), "findings": findings},
+    }
 
 
 def verify_sample(sample, source, scratch, age, keygen, cli, rea, apksigner):

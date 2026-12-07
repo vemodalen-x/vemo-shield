@@ -35,3 +35,7 @@ python benchmark/verify_transfer.py --samples /path/to/downloads \
 ```
 
 The verifier uses age and REA 7.0.0, and expects `age-keygen` beside `age`. Use `--transfer` with the installed console script to validate a built wheel. The sample apps are used locally, and only the evidence summary accompanies the Shield release.
+
+The v0.6 development benchmark also tests sealing with the default release policy and with deliberately reduced coverage. The default policy passed both packages. Setting `max_nested_depth` to `0` blocked the embedded `assets/HelloActivity.apk`, and setting `max_member_bytes` to `8388608` blocked on the Termoso executable. Both blocks preserved the existing rejection code and produced no envelope.
+
+For a local memory comparison, both installed versions audited the same Termoso IPA with `max_member_bytes=32*1024*1024` on Windows and Python 3.10. Starting `tracemalloc` immediately before each `audit()` call measured a peak of 45.68 MiB on v0.5.1 and 2.02 MiB on `0.6.0.dev1`. Both calls scanned 19,698,464 bytes with complete coverage. The peak measures Python allocations tracked by `tracemalloc`.

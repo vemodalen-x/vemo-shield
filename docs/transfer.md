@@ -49,4 +49,4 @@ age-keygen -y recipient.key
 
 复测使用公开发布的 Appium ApiDemos APK 与 Termoso iPhoneOS IPA，下载件均通过上游 SHA-256 校验。两份 `.age` 经 Shield 和原生 age 解密均恢复相同字节。APK 恢复后用 Android SDK 的 `apksigner` 验签。IPA 含 iPhoneOS Mach-O 可执行文件，本次验证覆盖其文件完整性，真机签名、安装及运行尚待验证。 [Android 样本](https://github.com/appium/android-apidemos/releases/tag/v6.0.18) · [iOS 样本](https://github.com/termoso/termoso/releases/tag/v0.12.1)
 
-启用发布策略后，Appium APK 因存在未扫描的嵌套归档被拦截。将 `max_member_bytes` 调整为 `33554432` 后，Termoso IPA 的 19 MB 可执行文件完成扫描，通过门禁并生成密文。 [证据 JSON](../benchmark/transfer-results.json)
+v0.6 开发版的默认发布策略可完整扫描 Appium APK 的嵌套 APK，以及 Termoso IPA 的约 19 MB 可执行文件。关闭嵌套扫描或将单文件上限降至 8 MiB 时，相应样本仍会被拦截。 [证据 JSON](../benchmark/transfer-results.json) · [v0.5.1 对照](https://github.com/vemodalen-x/vemo-shield/blob/v0.5.1/benchmark/transfer-results.json)

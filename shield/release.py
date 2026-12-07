@@ -9,10 +9,16 @@ import json
 from pathlib import Path
 import re
 
-from .mobile import DEFAULT_MEMBER_BYTES, DEFAULT_TOTAL_BYTES, PACKAGE_READ_ERRORS, audit, safe_member_name
+from .mobile import (
+    DEFAULT_MEMBER_BYTES, DEFAULT_NESTED_BYTES, DEFAULT_NESTED_DEPTH, DEFAULT_TOTAL_BYTES, NESTED_SEPARATOR,
+    PACKAGE_READ_ERRORS, ScanLimits, audit, safe_member_name,
+)
 
 
-POLICY_FIELDS = {"schema_version", "deny_paths", "approved_models", "max_member_bytes", "max_total_bytes"}
+POLICY_FIELDS = {
+    "schema_version", "deny_paths", "approved_models", "max_member_bytes", "max_total_bytes",
+    "max_nested_depth", "max_nested_bytes",
+}
 SHA256 = re.compile(r"[a-f0-9]{64}")
 
 
@@ -23,6 +29,8 @@ class Policy:
     approved_models: dict[str, str]
     max_member_bytes: int
     max_total_bytes: int
+    max_nested_depth: int = DEFAULT_NESTED_DEPTH
+    max_nested_bytes: int = DEFAULT_NESTED_BYTES
 
 
 def unique_fields(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -31,6 +39,11 @@ def unique_fields(items: list[tuple[str, object]]) -> dict[str, object]:
     if len(result) != len(items):
         raise ValueError("Policy contains a duplicate field")
     return result
+
+
+def approved_path(member: str) -> bool:
+    """Check every archive-local component of an exact approval path."""
+    return all(safe_member_name(part) and not part.endswith("/") for part in member.split(NESTED_SEPARATOR))
 
 
 def load_policy(path: Path) -> Policy:
@@ -52,22 +65,26 @@ def load_policy(path: Path) -> Policy:
 
     models = config.get("approved_models", {})
     if not isinstance(models, dict) or any(
-        not safe_member_name(member) or member.endswith("/") or not isinstance(digest, str)
-        or not SHA256.fullmatch(digest) for member, digest in models.items()
+        not approved_path(member) or not isinstance(digest, str) or not SHA256.fullmatch(digest)
+        for member, digest in models.items()
     ):
         raise ValueError("approved_models must map exact member file paths to lowercase SHA-256 digests")
 
-    member_bytes = config.get("max_member_bytes", DEFAULT_MEMBER_BYTES)
-    total_bytes = config.get("max_total_bytes", DEFAULT_TOTAL_BYTES)
-    if any(type(limit) is not int or limit < 1 for limit in (member_bytes, total_bytes)):
-        raise ValueError("Scan budgets must be positive integers")
-    return Policy(hashlib.sha256(raw).hexdigest(), tuple(deny_paths), models, member_bytes, total_bytes)
+    limits = ScanLimits(
+        max_member_bytes=config.get("max_member_bytes", DEFAULT_MEMBER_BYTES),
+        max_total_bytes=config.get("max_total_bytes", DEFAULT_TOTAL_BYTES),
+        max_nested_depth=config.get("max_nested_depth", DEFAULT_NESTED_DEPTH),
+        max_nested_bytes=config.get("max_nested_bytes", DEFAULT_NESTED_BYTES),
+    )
+    return Policy(hashlib.sha256(raw).hexdigest(), tuple(deny_paths), models,
+                  limits.max_member_bytes, limits.max_total_bytes, limits.max_nested_depth, limits.max_nested_bytes)
 
 
 def evaluate(path: Path, policy: Policy) -> dict:
     """Decide one artifact and allow only complete model bytes pinned by policy."""
     try:
         report = audit(path, max_member_bytes=policy.max_member_bytes, max_total_bytes=policy.max_total_bytes,
+                       max_nested_depth=policy.max_nested_depth, max_nested_bytes=policy.max_nested_bytes,
                        denied_paths=policy.deny_paths)
     except PACKAGE_READ_ERRORS as error:
         return {"artifact": str(path), "status": "error", "error": str(error)}

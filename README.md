@@ -26,7 +26,7 @@ From the repository root, point the CLI at a release artifact you own.
 python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/internal/*'
 ```
 
-Use `python -m pip install .` to install the `vemo-shield` command. Use `--max-member-bytes` and `--max-total-bytes` to configure the default 8 MiB per-member and 128 MiB cumulative budgets. Path globs match the full member name case-insensitively. Without `--fail-on-warning` the CLI runs in report-only mode.
+Use `python -m pip install .` to install the `vemo-shield` command. The v0.6 development version streams up to 32 MiB per member and 128 MiB per package by default. It also audits one level of nested ZIP-based archives up to 8 MiB each. Use `--max-member-bytes`, `--max-total-bytes`, `--max-nested-depth` and `--max-nested-bytes` to tune those limits. Path globs match the full member name case-insensitively. Without `--fail-on-warning` the CLI runs in report-only mode. [Coverage and policy settings](docs/release-gate.md)
 
 | Status | Meaning |
 | --- | --- |

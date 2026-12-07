@@ -86,6 +86,20 @@ class ReleaseGateTests(unittest.TestCase):
         self.assertEqual(finding["decision"], "block")
         self.assertNotIn("member_sha256", finding)
 
+    def test_nested_model_approval_requires_exact_scope_and_full_scan(self):
+        nested = io.BytesIO()
+        with zipfile.ZipFile(nested, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr(MODEL_PATH, MODEL)
+        package = self.package("nested.apk", {"assets/models.zip": nested.getvalue()})
+        approval = {"assets/models.zip!/" + MODEL_PATH: APPROVAL[MODEL_PATH]}
+        code, report = self.gate(self.policy(approved_models=approval), package)
+        self.assertEqual(code, 0)
+        self.assertTrue(report["artifacts"][0]["coverage"]["complete"])
+        self.assertEqual(report["artifacts"][0]["findings"][0]["decision"], "approved-model")
+        code, report = self.gate(self.policy(approved_models=approval, max_nested_depth=0), package)
+        self.assertEqual(code, 1)
+        self.assertEqual(report["artifacts"][0]["findings"][0]["code"], "nested-archive")
+
     def test_invalid_policy_fails_before_reading_packages(self):
         invalid = (
             '{"schema_version":1,"deny_paths":[],"deny_paths":[]}',
@@ -93,6 +107,9 @@ class ReleaseGateTests(unittest.TestCase):
             '{"schema_version":true}',
             '{"schema_version":1,"misspelled_field":[]}',
             '{"schema_version":1,"max_total_bytes":false}',
+            '{"schema_version":1,"max_nested_bytes":0}',
+            '{"schema_version":1,"max_nested_depth":false}',
+            '{"schema_version":1,"max_nested_depth":9}',
             '{"schema_version":1,"approved_models":{"assets/demo.tflite":"not-a-hash"}}',
             '{"schema_version":1,"deny_paths":[""]}',
         )
