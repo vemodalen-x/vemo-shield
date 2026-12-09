@@ -20,6 +20,8 @@ import unicodedata
 import zipfile
 import zlib
 
+from . import __version__
+
 
 MIB = 1024 * 1024
 DEFAULT_MEMBER_BYTES = 32 * MIB
@@ -358,6 +360,7 @@ def scan_member(archive: zipfile.ZipFile, entry: zipfile.ZipInfo, member: str, r
 def main(argv: list[str] | None = None) -> int:
     """Run the release audit, emitting a JSON report and a CI exit status."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"Vemo Shield {__version__}")
     parser.add_argument("package", type=Path, help="APK, AAB or IPA file")
     parser.add_argument("--fail-on-warning", action="store_true", help="Return 1 for any finding")
     parser.add_argument("--max-member-bytes", type=int, default=DEFAULT_MEMBER_BYTES)

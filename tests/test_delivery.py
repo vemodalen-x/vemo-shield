@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from shield.delivery import main, MEMBERS
+from shield.delivery import copy_digest, main, MEMBERS
 
 
 class DeliveryTests(unittest.TestCase):
@@ -99,6 +99,23 @@ class DeliveryTests(unittest.TestCase):
         self.cli(*self.verify, "--trusted-key", self.root / "other.pub", expected=2)
         self.public.write_bytes(self.public.read_bytes() * 2)
         self.cli(*self.verify, expected=2)
+
+    def test_verify_needs_no_age_binary_or_ciphertext_copy(self):
+        self.cli(*self.create)
+        self.identity.unlink()
+        with patch("shield.delivery.copy_digest", wraps=copy_digest) as digest:
+            with patch("sys.stdout", new_callable=io.StringIO):
+                self.assertEqual(main(["--age", "missing-age", *map(str, self.verify)]), 0)
+            self.assertIsNone(digest.call_args.args[1])
+
+    def test_trailer_and_oversized_directory_rejected_before_zip_parser(self):
+        self.cli(*self.create)
+        data = self.bundle.read_bytes()
+        for broken in (data[:-1], data + b"trailing", data[:-10] + b"\xff" * 4 + data[-6:]):
+            self.bundle.write_bytes(broken)
+            with patch("shield.delivery.ZipFile") as parser:
+                self.cli(*self.verify, expected=2)
+                parser.assert_not_called()
 
     def test_tamper_each_layer_and_extra_entry(self):
         self.cli(*self.create)

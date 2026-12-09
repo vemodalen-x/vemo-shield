@@ -14,6 +14,7 @@ from tempfile import TemporaryFile
 from typing import BinaryIO
 import zipfile
 
+from . import __version__
 from .mobile import MAX_ENTRIES, MIB, PACKAGE_READ_ERRORS, ScanLimits, audit_stream, package_digest, package_format
 from .output import pending_output
 from .release import Policy, SHA256, decide, evaluate, load_policy
@@ -154,6 +155,7 @@ def restore(age: str, envelope: Path, destination: Path, identity: Path, expecte
 def main(argv: list[str] | None = None) -> int:
     """Dispatch package transfer operations and emit a JSON receipt."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"Vemo Shield {__version__}")
     parser.add_argument("--age", default="age", help="Trusted age executable, default from PATH")
     subcommands = parser.add_subparsers(dest="command", required=True)
     encrypt = subcommands.add_parser("seal", help="Encrypt for one or more native age recipients")

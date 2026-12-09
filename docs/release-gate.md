@@ -23,7 +23,7 @@ Install Vemo Shield with `python -m pip install .` and commit a policy file in t
 | `max_nested_depth` | ZIP nesting levels inside the original package, from `0` to `8`. Defaults to `1`. A depth of `0` reports nested archives as uninspected. |
 | `max_nested_bytes` | Positive limit on the saved byte size of each nested ZIP before it can be opened in memory. Defaults to 8 MiB. |
 
-The nested settings and 32 MiB member default apply to the v0.6 development version. The base package and child archives share the byte and entry budgets. Bytes read at each layer are charged, including both the nested ZIP member and the bytes decompressed from its entries. Unsupported formats and exhausted budgets leave the affected path and reason in the JSON and block strict release. The coverage report counts inventories opened as `nested_archives_scanned` and unresolved nested archives as `nested_archives`.
+The nested settings and 32 MiB member default apply to Shield 1.0. The base package and child archives share the byte and entry budgets. Bytes read at each layer are charged, including both the nested ZIP member and the bytes decompressed from its entries. Unsupported formats and exhausted budgets leave the affected path and reason in the JSON and block strict release. The coverage report counts inventories opened as `nested_archives_scanned` and unresolved nested archives as `nested_archives`.
 
 Findings in child archives use paths such as `assets/resources.jar!/config/settings.json`. For an intentional nested model, put this exact path and its uncompressed SHA-256 in `approved_models`. The same syntax works with `deny_paths` globs. ZIP member names containing the literal `!/` separator are ambiguous and block the gate.
 

@@ -1,0 +1,47 @@
+{
+  "version": "Vemo Shield 1.0.0",
+  "samples": [
+    {
+      "sample": "ApiDemos-debug.apk",
+      "manifest": {
+        "schema_version": 1,
+        "build_id": "benchmark-apk-a9eecf37b26c",
+        "policy_sha256": "c5d130e87e377f65c0f77eda3629f01de137de88cd3b0a181aa1b6fda001afdc",
+        "format": "APK",
+        "package_sha256": "a9eecf37b26cd084855c530db81c2bb1b91f4c1b095a04f47aa7c20e2791f686",
+        "envelope_sha256": "a149abd2a7e666ad557da8ebdce08d49d359fafc2c3d83ec46ace00971c8a969"
+      },
+      "verified": true,
+      "wrong_build_rejected_without_output": true,
+      "restored_bytes_identical": true
+    },
+    {
+      "sample": "termoso-0.12.1-ios.ipa",
+      "manifest": {
+        "schema_version": 1,
+        "build_id": "benchmark-ipa-91753f0931aa",
+        "policy_sha256": "c5d130e87e377f65c0f77eda3629f01de137de88cd3b0a181aa1b6fda001afdc",
+        "format": "IPA",
+        "package_sha256": "91753f0931aaeeb5717da6269f4ee9106f657c42f616236ddae4d6252a5a93c2",
+        "envelope_sha256": "d17fe1b07aa4a3dd8d6e8053ba90bf1afd8caed273c6b430ef1cec566a603b8a"
+      },
+      "verified": true,
+      "wrong_build_rejected_without_output": true,
+      "restored_bytes_identical": true
+    },
+    {
+      "sample": "protected.aab",
+      "manifest": {
+        "schema_version": 1,
+        "build_id": "benchmark-aab-70e6ca057477",
+        "policy_sha256": "c5d130e87e377f65c0f77eda3629f01de137de88cd3b0a181aa1b6fda001afdc",
+        "format": "AAB",
+        "package_sha256": "70e6ca057477551eabed6fdfe568e322d64a41bc399e6377a6cebf903472ddc2",
+        "envelope_sha256": "1d6220199c6b83e29b384742ed86346ee6a3fd2d3d853ebd6d652b6ac0a517e3"
+      },
+      "verified": true,
+      "wrong_build_rejected_without_output": true,
+      "restored_bytes_identical": true
+    }
+  ]
+}

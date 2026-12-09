@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 
+from . import __version__
 from .output import pending_output
 from .mobile import (
     DEFAULT_MEMBER_BYTES, DEFAULT_NESTED_BYTES, DEFAULT_NESTED_DEPTH, DEFAULT_TOTAL_BYTES, NESTED_SEPARATOR,
@@ -144,6 +145,7 @@ PRIORITIES = {"pass": 0, "blocked": 1, "error": 2}
 def main(argv: list[str] | None = None) -> int:
     """Emit one JSON report. Input errors outrank policy blocks in the exit code."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"Vemo Shield {__version__}")
     parser.add_argument("--policy", required=True, type=Path, help="Versioned release policy in JSON")
     parser.add_argument("packages", nargs="*", type=Path, help="APK, AAB and IPA files to check")
     parser.add_argument("--artifact-dir", type=Path, action="append", default=[], help="Scan direct build outputs")

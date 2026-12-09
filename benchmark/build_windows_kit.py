@@ -10,8 +10,10 @@ from setup_age_ci import ASSETS
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
-    "README.md", "README.zh-CN.md", "docs/release-0.5.1.md", "docs/installation.md", "docs/release-gate.md", "docs/transfer.md",
+    "README.md", "README.zh-CN.md", "CHANGELOG.md", "docs/delivery.md", "docs/installation.md",
+    "docs/release-gate.md", "docs/transfer.md", "examples/shield-export.sh", "examples/shield.gradle",
     "benchmark/README.md", "benchmark/results.json", "benchmark/transfer-results.json",
+    "benchmark/delivery-results.json", "benchmark/release-policy.json",
 )
 
 
@@ -26,7 +28,7 @@ def main():
         raise ValueError("Pinned Windows age archive checksum differs")
 
     content = {name: (ROOT / name).read_bytes() for name in FILES}
-    content["release-policy.json"] = (ROOT / "benchmark/release-policy.json").read_bytes()
+    content["release-policy.json"] = b'{"schema_version":1}\n'
     content[args.wheel.name] = args.wheel.read_bytes()
     with ZipFile(args.age_zip) as age:
         for binary in ("age/age.exe", "age/age-keygen.exe", "age/LICENSE"):

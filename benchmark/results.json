@@ -43,6 +43,8 @@
         "bytes_read": 5789,
         "bytes_budgeted": 5789,
         "nested_archives": 0,
+        "nested_archives_scanned": 0,
+        "inventory_entries": 10,
         "complete": true
       },
       "rea_inventory": {
@@ -61,7 +63,7 @@
       },
       "rea_android_package": {
         "exit_code": 0,
-        "evidence_id": "ev_1882ca80eb303646937c1f617b79b4a71b6ac23111a6ae47f3f31cd9ac673564",
+        "evidence_id": "ev_86110385634b4415aa36b47fad46e4a0f5c94fb9d2989b30b6da6357be5eadef",
         "provider": {
           "id": "jadx",
           "name": "JADX headless",
@@ -73,7 +75,7 @@
       },
       "rea_android_launcher": {
         "exit_code": 0,
-        "evidence_id": "ev_413017b88b3f5680ce2b20e9eed52c877ba15857d4422824e9ea784f963079b8",
+        "evidence_id": "ev_b3d866204e9bc10534a96ab814b60653ee5a72103dcc56f5c51359e747ff5079",
         "matches": [
           "dev.vemodalen.shieldfixture.MainActivity"
         ],
@@ -93,6 +95,8 @@
         "bytes_read": 5089,
         "bytes_budgeted": 5089,
         "nested_archives": 0,
+        "nested_archives_scanned": 0,
+        "inventory_entries": 7,
         "complete": true
       },
       "rea_inventory": {
@@ -107,7 +111,7 @@
       },
       "rea_android_package": {
         "exit_code": 0,
-        "evidence_id": "ev_715d09948cfbe6803f2964e43421307a6dd046152ee6dece8149146316793aa8",
+        "evidence_id": "ev_a49f247187e8ed454815b2e7bd7161747979ac02b298ec9a306058b38a7269f7",
         "provider": {
           "id": "jadx",
           "name": "JADX headless",
@@ -119,7 +123,7 @@
       },
       "rea_android_launcher": {
         "exit_code": 0,
-        "evidence_id": "ev_8388b5d29d1b617b651334e232b546c9056970e2f58a98fd4aab7e65b5dd6f41",
+        "evidence_id": "ev_1a2d38345a0d6032bd8e93f8b0e0e8b1623b65690cff7d69edb4ddca6bd6b2f2",
         "matches": [
           "dev.vemodalen.shieldfixture.MainActivity"
         ],
@@ -165,6 +169,8 @@
         "bytes_read": 2826,
         "bytes_budgeted": 2826,
         "nested_archives": 0,
+        "nested_archives_scanned": 0,
+        "inventory_entries": 9,
         "complete": true
       },
       "rea_inventory": {
@@ -195,6 +201,8 @@
         "bytes_read": 2691,
         "bytes_budgeted": 2691,
         "nested_archives": 0,
+        "nested_archives_scanned": 0,
+        "inventory_entries": 6,
         "complete": true
       },
       "rea_inventory": {
@@ -247,6 +255,8 @@
         "bytes_read": 454,
         "bytes_budgeted": 454,
         "nested_archives": 0,
+        "nested_archives_scanned": 0,
+        "inventory_entries": 5,
         "complete": true
       },
       "rea_inventory": {
@@ -277,6 +287,8 @@
         "bytes_read": 340,
         "bytes_budgeted": 340,
         "nested_archives": 0,
+        "nested_archives_scanned": 0,
+        "inventory_entries": 2,
         "complete": true
       },
       "rea_inventory": {

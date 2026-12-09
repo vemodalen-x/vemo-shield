@@ -1,4 +1,8 @@
-# Vemo Shield
+# Vemo Shield 1.0
+
+**New in 1.0** · [Signed delivery](docs/delivery.md) · [Upgrade notes](CHANGELOG.md)
+
+Pin a publisher's Ed25519 public key, the expected build ID and a local policy. Verify an encrypted delivery offline before accepting it. The recipient repeats the audit before the restored package is written. Signed delivery requires OpenSSH with file-signing support.
 
 **Audit mobile release packages and encrypt them for named recipients.**
 
@@ -16,6 +20,7 @@ The Windows x64 ZIP includes age and the Python wheel. On macOS and Linux, insta
 python -m shield.mobile --help
 python -m shield.release --help
 python -m shield.transfer --help
+python -m shield.delivery --version
 ```
 
 ## Run an audit
@@ -26,7 +31,7 @@ From the repository root, point the CLI at a release artifact you own.
 python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/internal/*'
 ```
 
-Use `python -m pip install .` to install the `vemo-shield` command. The v0.6 development version streams up to 32 MiB per member and 128 MiB per package by default. It also audits one level of nested ZIP-based archives up to 8 MiB each. Use `--max-member-bytes`, `--max-total-bytes`, `--max-nested-depth` and `--max-nested-bytes` to tune those limits. Path globs match the full member name case-insensitively. Without `--fail-on-warning` the CLI runs in report-only mode. [Coverage and policy settings](docs/release-gate.md)
+Use `python -m pip install .` to install the `vemo-shield` command. Shield 1.0 streams up to 32 MiB per member and 128 MiB per package by default. It also audits one level of nested ZIP-based archives up to 8 MiB each. Use `--max-member-bytes`, `--max-total-bytes`, `--max-nested-depth` and `--max-nested-bytes` to tune those limits. Path globs match the full member name case-insensitively. Without `--fail-on-warning` the CLI runs in report-only mode. [Coverage and policy settings](docs/release-gate.md)
 
 | Status | Meaning |
 | --- | --- |
@@ -45,7 +50,7 @@ The authenticated delivery benchmark restored the original bytes of a public And
 Commit a JSON policy and run the gate on the exact files your pipeline will upload. You can scan multiple platforms in one invocation. [Policy reference and Gradle/Xcode examples](docs/release-gate.md)
 
 ```bash
-vemo-shield-release --policy release-policy.json app-release.aab App.ipa > exposure-report.json
+vemo-shield-release --policy release-policy.json app-release.aab App.ipa --report exposure-report.json
 ```
 
 ## Tests

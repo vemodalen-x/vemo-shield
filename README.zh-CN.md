@@ -1,4 +1,6 @@
-# Vemo Shield
+# Vemo Shield 1.0
+
+1.0 新增[签名交付](docs/delivery.md)。收件人可在解密前核对发送方、构建编号、策略和密文，解密后会再次审计，全部通过才写入目标文件。签名交付需要支持文件签名的 OpenSSH。 [版本记录与升级说明](CHANGELOG.md)
 
 **在移动应用发布前审计资产，并为指定收件人加密安装包。**
 
@@ -10,12 +12,13 @@ Vemo Shield 在本地审计 Android APK/AAB 和 iOS IPA。它检测模型路径�
 
 ## 安装
 
-Windows x64 可直接下载包含 `age` 和 Python wheel 的 ZIP。macOS 与 Linux 可安装同一个 wheel，加密交付另需安装 age 1.4+。三个命令的帮助输出可用于确认安装。 [安装、校验与故障排查](docs/installation.md#中文)
+Windows x64 安装包包含 `age` 和 Python wheel。macOS 与 Linux 可安装同一个 wheel，加密交付另需安装 age 1.4+。从源码安装可在仓库根目录执行 `python -m pip install .`。以下命令用于确认安装和版本。 [安装、校验与故障排查](docs/installation.md#中文)
 
 ```text
 python -m shield.mobile --help
 python -m shield.release --help
 python -m shield.transfer --help
+python -m shield.delivery --version
 ```
 
 ## 快速开始
@@ -26,7 +29,7 @@ python -m shield.transfer --help
 python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/internal/*'
 ```
 
-严格模式中，`0` 表示通过，`1` 表示发现敏感资产或扫描缺口，`2` 表示输入或参数错误。v0.6 开发版采用按块扫描，默认每个成员最多读取 32 MiB，每个包累计最多 128 MiB。默认也会扫描一层、不超过 8 MiB 的嵌套 ZIP 类归档。可用 `python -m pip install .` 安装 `vemo-shield` 命令。 [预算与选项](docs/release-gate.md)
+严格模式中，`0` 表示通过，`1` 表示发现敏感资产或扫描缺口，`2` 表示输入或参数错误。Shield 1.0采用按块扫描，默认每个成员最多读取 32 MiB，每个包累计最多 128 MiB。默认也会扫描一层、不超过 8 MiB 的嵌套 ZIP 类归档。可用 `python -m pip install .` 安装 `vemo-shield` 命令。 [预算与选项](docs/release-gate.md)
 
 ## REA 实测
 
@@ -41,5 +44,5 @@ APK 样本经 `apksigner` 验签，AAB 样本经 `bundletool validate` 校验。
 把 JSON 策略提交到应用仓库，在 Gradle 打包或 Xcode 导出后、上传前执行。确需随包分发的离线模型，可按包内路径和 SHA-256 审批。凭证、禁止路径和扫描缺口仍会拦截发布。 [策略字段与接入示例](docs/release-gate.md)
 
 ```bash
-vemo-shield-release --policy release-policy.json app-release.aab App.ipa > exposure-report.json
+vemo-shield-release --policy release-policy.json app-release.aab App.ipa --report exposure-report.json
 ```

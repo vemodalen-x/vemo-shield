@@ -4,15 +4,18 @@ from __future__ import annotations
 
 import argparse
 import base64
+from contextlib import nullcontext
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import struct
 import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZIP_STORED, ZipFile
 
+from . import __version__
 from .mobile import MIB, PACKAGE_READ_ERRORS
 from .output import pending_output
 from .release import Policy, SHA256, evaluate, load_policy
@@ -38,6 +41,7 @@ def run_ssh(tool: str, operation: str, options: list[str], message: bytes) -> by
         result = subprocess.run(
             [tool, "-Y", operation, "-n", NAMESPACE, *options], input=message,
             capture_output=True, timeout=30, env={**os.environ, "SSH_ASKPASS_REQUIRE": "never"},
+            start_new_session=os.name != "nt",
         )
     except subprocess.TimeoutExpired:
         raise ValueError(f"OpenSSH {operation} timed out") from None
@@ -78,7 +82,8 @@ def copy_digest(source, output) -> str:
         if count > ENVELOPE_MAX:
             raise ValueError("Envelope exceeds the 2000 MiB delivery limit")
         digest.update(block)
-        output.write(block)
+        if output is not None:
+            output.write(block)
     return digest.hexdigest()
 
 
@@ -98,7 +103,7 @@ def create(args, policy: Policy, ssh: str, work: Path) -> dict:
                 "format": receipt["format"], "package_sha256": receipt["package_sha256"],
                 "envelope_sha256": receipt["envelope_sha256"]}
     raw = canonical(manifest)
-    signature = run_ssh(ssh, "sign", ["-f", str(args.sign_key.absolute())], raw)
+    signature = run_ssh(ssh, "sign", ["-f", str(args.sign_key.absolute())], raw).replace(b"\r\n", b"\n")
     authenticate(ssh, Path(str(args.sign_key) + ".pub"), raw, signature, work)
     with pending_output(args.output) as target, ZipFile(target, "w", allowZip64=False) as archive:
         archive.writestr("manifest.json", raw)
@@ -126,9 +131,23 @@ def validate_manifest(raw: bytes, policy: Policy, build_id: str) -> dict:
     return document
 
 
+def open_bundle(stream) -> ZipFile:
+    """Bound the central directory before ZipFile allocates objects for untrusted entries."""
+    end = stream.seek(0, os.SEEK_END)
+    if not 42 <= end <= ENVELOPE_MAX + 3 * METADATA_MAX:
+        raise ValueError("Invalid delivery size")
+    stream.seek(-42, os.SEEK_END)
+    trailer = stream.read(42)
+    marker, disk, start, count, total, size, offset, comment = struct.unpack("<4s4H2IH", trailer[20:])
+    if (marker != b"PK\x05\x06" or disk or start or comment or count != 3 or total != 3
+            or size > METADATA_MAX or offset + size != end - 22 or trailer.startswith(b"PK\x06\x07")):
+        raise ValueError("Expected a three-entry Shield ZIP without ZIP64 or comments")
+    return ZipFile(stream)
+
+
 def verify(args, policy: Policy, ssh: str, work: Path) -> dict:
     """Authenticate the manifest and the exact ciphertext snapshot used for recovery."""
-    with ZipFile(args.source) as archive:
+    with args.source.open("rb") as source, open_bundle(source) as archive:
         entries = archive.infolist()
         if len(entries) != len(MEMBERS) or {entry.orig_filename for entry in entries} != MEMBERS:
             raise ValueError("Unexpected delivery members")
@@ -140,7 +159,8 @@ def verify(args, policy: Policy, ssh: str, work: Path) -> dict:
         raw = archive.read("manifest.json")
         authenticate(ssh, args.trusted_key, raw, archive.read("manifest.sig"), work)
         document = validate_manifest(raw, policy, args.build_id)
-        with archive.open("package.age") as stream, (work / "package.age").open("xb") as output:
+        snapshot = (work / "package.age").open("xb") if args.command == "open" else nullcontext()
+        with snapshot as output, archive.open("package.age") as stream:
             if copy_digest(stream, output) != document["envelope_sha256"]:
                 raise ValueError("Envelope digest mismatch")
     return document
@@ -149,6 +169,7 @@ def verify(args, policy: Policy, ssh: str, work: Path) -> dict:
 def main(argv: list[str] | None = None) -> int:
     """Run the signed delivery CLI with machine-readable results."""
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--version", action="version", version=f"Vemo Shield {__version__}")
     parser.add_argument("--age", default="age")
     parser.add_argument("--ssh-keygen", default="ssh-keygen")
     commands = parser.add_subparsers(dest="command", required=True)
