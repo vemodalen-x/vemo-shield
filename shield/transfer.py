@@ -25,7 +25,7 @@ IDENTITY = re.compile(rb"AGE-SECRET-KEY-PQ-1[0-9A-Z]+")
 MAX_IDENTITY_BYTES = 64 * 1024
 
 
-def resolve_age(executable: str) -> str | None:
+def resolve_tool(executable: str) -> str | None:
     """Use an explicit tool path or an absolute PATH directory, skipping implicit CWD lookup."""
     path = Path(executable)
     if path.name != executable:
@@ -39,6 +39,9 @@ def resolve_age(executable: str) -> str | None:
         if candidate.is_file() and os.access(candidate, os.X_OK):
             return str(candidate)
     return None
+
+
+resolve_age = resolve_tool
 
 
 def inspect_package(path: Path, stream: BinaryIO) -> str:
