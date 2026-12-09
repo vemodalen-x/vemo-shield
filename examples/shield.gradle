@@ -1,0 +1,12 @@
+// Apply from the Android app module's Groovy build.gradle.
+def artifacts = layout.buildDirectory.dir("outputs/bundle/release")
+def policy = rootProject.file("release-policy.json")
+def report = providers.gradleProperty("shieldReport")
+tasks.register("shieldRelease", Exec) {
+    dependsOn("bundleRelease")
+    executable "vemo-shield-release"
+    args "--policy", policy.absolutePath, "--artifact-dir", artifacts.get().asFile.absolutePath
+    if (report.isPresent()) {
+        args "--report", rootProject.file(report.get()).absolutePath
+    }
+}

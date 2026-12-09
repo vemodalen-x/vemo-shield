@@ -43,6 +43,36 @@ class ReleaseGateTests(unittest.TestCase):
             code = main(["--policy", str(policy), *map(str, packages)])
         return code, json.loads(output.getvalue())
 
+    def test_build_discovery_is_sorted_explicit_and_create_only(self):
+        policy = self.policy()
+        self.package("z.ipa")
+        self.package("a.apk", {"mapping.txt": b"debug"})
+        nested = self.root / "older"
+        nested.mkdir()
+        self.package("older/stale.aab")
+        path = self.root / "report.json"
+        args = ("--artifact-dir", self.root, "--report", path)
+        code, report = self.gate(policy, *args)
+        self.assertEqual(code, 1)
+        self.assertEqual([Path(item["artifact"]).name for item in report["artifacts"]], ["a.apk", "z.ipa"])
+        self.assertEqual(json.loads(path.read_bytes()), report)
+        code, second = self.gate(policy, *args)
+        self.assertEqual(code, 2)
+        self.assertIn("report_error", second)
+        self.assertEqual(json.loads(path.read_bytes()), report)
+
+    def test_empty_missing_or_invalid_build_output_fails_even_with_other_inputs(self):
+        policy = self.policy()
+        empty = self.root / "empty"
+        empty.mkdir()
+        (self.root / "broken.apk").mkdir()
+        valid = self.package("valid.aab")
+        for directory in (empty, empty / "missing", self.root):
+            code, result = self.gate(policy, valid, "--artifact-dir", directory)
+            self.assertEqual(code, 2)
+            self.assertIn("input_error", result)
+        self.assertEqual(self.gate(policy)[0], 2)
+
     def test_batch_collects_all_results_and_prioritizes_input_errors(self):
         clean = self.package("clean.apk")
         blocked = self.package("blocked.aab", {"base/assets/internal/settings.txt": b"example"})

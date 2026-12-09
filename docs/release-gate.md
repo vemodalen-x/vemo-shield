@@ -35,7 +35,15 @@ Approve a model only after reviewing its bytes. For an AAB, include the module p
 | `1` | At least one package is blocked by findings or incomplete coverage. |
 | `2` | The policy or a package could not be read or validated. A package error still allows the rest of the batch to be audited. |
 
+## Build directories and reports
+
+Use one `--artifact-dir DIR` per fresh output folder. Each must contain at least one direct APK, AAB or IPA. Subdirectories are ignored. Package symlinks and non-files in the selection fail the gate. Use explicit filenames when a specific variant or format is required. Exit 2 covers failed discovery and report writes.
+
+`--report NEW.json` also saves the result on blocks and input errors. Use an existing parent directory and a fresh name per run. An existing report stays untouched. Always check the current exit code before uploading and match each uploaded digest to this run.
+
 ## Android Gradle
+
+Copy [shield.gradle](../examples/shield.gradle) to the project root, add `apply from: rootProject.file("shield.gradle")` in the app module's Groovy build file and run `./gradlew :app:shieldRelease -PshieldReport=android-42.json`. Adjust the bundle task and directory for flavored variants.
 
 Place the gate after building the release bundle and before Play upload. Adjust the AAB path to match the output of the variant being published. [Android command-line build documentation](https://developer.android.com/build/building-cmdline)
 
@@ -45,6 +53,8 @@ Place the gate after building the release bundle and before Play upload. Adjust 
 ```
 
 ## iOS Xcode
+
+After export, run `sh examples/shield-export.sh release-policy.json build/export ios-42.json` with the [export script](../examples/shield-export.sh). Propagate its exit code before uploading.
 
 Gate the exported IPA before uploading it. The release pipeline must use the same IPA for upload and retain the JSON alongside the build record.
 

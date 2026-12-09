@@ -9,6 +9,7 @@ import json
 from pathlib import Path
 import re
 
+from .output import pending_output
 from .mobile import (
     DEFAULT_MEMBER_BYTES, DEFAULT_NESTED_BYTES, DEFAULT_NESTED_DEPTH, DEFAULT_TOTAL_BYTES, NESTED_SEPARATOR,
     PACKAGE_READ_ERRORS, ScanLimits, audit, safe_member_name,
@@ -100,24 +101,58 @@ def evaluate(path: Path, policy: Policy) -> dict:
     return {"artifact": str(path), "status": "blocked" if blocked else "pass", **payload}
 
 
+def discover(directory: Path) -> list[Path]:
+    """Select only direct build outputs. Reject missing and ambiguous inputs."""
+    packages = sorted((path for path in directory.iterdir() if path.suffix.lower() in {".apk", ".aab", ".ipa"}),
+                      key=lambda path: path.name)
+    if not packages:
+        raise ValueError(f"No APK, AAB or IPA found directly in {directory}")
+    for path in packages:
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f"Expected a regular build artifact: {path}")
+    return packages
+
+
+def batch(args: argparse.Namespace) -> dict:
+    """Compute a JSON result even when a build failed to export its packages."""
+    error = {"schema_version": 1, "status": "error", "artifacts": []}
+    try:
+        policy = load_policy(args.policy)
+    except (OSError, ValueError, RecursionError) as exc:
+        return {**error, "policy_error": str(exc)}
+    packages = list(args.packages)
+    try:
+        for directory in args.artifact_dir:
+            packages.extend(discover(directory))
+        if not packages:
+            raise ValueError("Supply package paths or --artifact-dir")
+    except (OSError, ValueError) as exc:
+        return {**error, "policy_sha256": policy.sha256, "input_error": str(exc)}
+    artifacts = [evaluate(path, policy) for path in packages]
+    status = max((item["status"] for item in artifacts), key=PRIORITIES.__getitem__)
+    return {"schema_version": 1, "policy_sha256": policy.sha256, "status": status, "artifacts": artifacts}
+
+
+PRIORITIES = {"pass": 0, "blocked": 1, "error": 2}
+
+
 def main(argv: list[str] | None = None) -> int:
     """Emit one JSON report. Input errors outrank policy blocks in the exit code."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy", required=True, type=Path, help="Versioned release policy in JSON")
-    parser.add_argument("packages", nargs="+", type=Path, help="APK, AAB and IPA files to check")
+    parser.add_argument("packages", nargs="*", type=Path, help="APK, AAB and IPA files to check")
+    parser.add_argument("--artifact-dir", type=Path, action="append", default=[], help="Scan direct build outputs")
+    parser.add_argument("--report", type=Path, help="Also save JSON to a new file")
     args = parser.parse_args(argv)
-    try:
-        policy = load_policy(args.policy)
-    except (OSError, ValueError, RecursionError) as error:
-        print(json.dumps({"schema_version": 1, "status": "error", "policy_error": str(error), "artifacts": []}))
-        return 2
-
-    artifacts = [evaluate(path, policy) for path in args.packages]
-    priorities = {"pass": 0, "blocked": 1, "error": 2}
-    status = max((item["status"] for item in artifacts), key=priorities.__getitem__)
-    payload = {"schema_version": 1, "policy_sha256": policy.sha256, "status": status, "artifacts": artifacts}
+    payload = batch(args)
+    if args.report:
+        try:
+            with pending_output(args.report) as output:
+                output.write((json.dumps(payload, indent=2) + "\n").encode("utf-8"))
+        except (OSError, ValueError) as exc:
+            payload.update(status="error", report_error=str(exc))
     print(json.dumps(payload, indent=2, ensure_ascii=True))
-    return priorities[status]
+    return PRIORITIES[payload["status"]]
 
 
 if __name__ == "__main__":
