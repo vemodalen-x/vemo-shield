@@ -40,6 +40,8 @@ class DeliveryTests(unittest.TestCase):
         self.create = ["create", self.source, self.bundle, "--recipient", self.recipient,
                        "--sign-key", self.key, *self.common]
         self.verify = ["verify", self.bundle, "--trusted-key", self.public, *self.common]
+        self.restored = self.root / "recovered.apk"
+        self.open = ["open", self.bundle, self.restored, "--identity", self.identity, *self.verify[2:]]
 
     def ssh_pair(self, key):
         subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", key],
@@ -51,6 +53,32 @@ class DeliveryTests(unittest.TestCase):
         data = json.loads(output.getvalue())
         self.assertEqual(status, expected, data)
         return data
+
+    def test_recovery_checks_output_type_identity_build_and_existing_destination(self):
+        self.cli(*self.create)
+        self.cli(*self.open, "--identity", self.public, expected=2)
+        self.cli(*self.open, "--build-id", "old", expected=2)
+        self.assertFalse(self.restored.exists())
+        other = self.root / "recovered.ipa"
+        self.cli("open", self.bundle, other, *self.open[3:], expected=2)
+        self.assertFalse(other.exists())
+        self.assertEqual(self.cli(*self.open)["status"], "restored")
+        self.assertEqual(self.restored.read_bytes(), self.source.read_bytes())
+        self.restored.write_bytes(b"existing")
+        self.cli(*self.open, expected=2)
+        self.assertEqual(self.restored.read_bytes(), b"existing")
+
+    def test_recipient_rechecks_even_when_signer_claims_clean(self):
+        import hashlib
+        with ZipFile(self.source, "a") as archive:
+            archive.writestr("assets/mapping.txt", b"debug")
+        false_pass = {"status": "pass", "sha256": hashlib.sha256(self.source.read_bytes()).hexdigest()}
+        with patch("shield.delivery.evaluate", return_value=false_pass):
+            self.cli(*self.create)
+        self.cli(*self.verify)
+        rejected = self.cli(*self.open, expected=1)
+        self.assertEqual(rejected["audit"]["findings"][0]["code"], "debug-artifact")
+        self.assertFalse(self.restored.exists())
 
     def test_sign_verify_and_no_overwrite(self):
         result = self.cli(*self.create)
@@ -85,6 +113,10 @@ class DeliveryTests(unittest.TestCase):
                     for name, content in parts.items():
                         archive.writestr(name, content)
                 self.cli(*self.verify, expected=2)
+                with patch("shield.delivery.restore") as decrypt:
+                    self.cli(*self.open, expected=2)
+                    decrypt.assert_not_called()
+                self.assertFalse(self.restored.exists())
 
     def test_blocked_input_and_mismatched_signing_pair_leave_no_bundle(self):
         self.ssh_pair(self.root / "other")

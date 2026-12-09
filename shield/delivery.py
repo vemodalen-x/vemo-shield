@@ -16,13 +16,13 @@ from zipfile import ZIP_STORED, ZipFile
 from .mobile import MIB, PACKAGE_READ_ERRORS
 from .output import pending_output
 from .release import Policy, SHA256, evaluate, load_policy
-from .transfer import resolve_tool, seal
+from .transfer import resolve_tool, restore, seal
 
 
 NAMESPACE = "vemo-shield-delivery-v1"
 BUILD_ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9._+@/-]{0,127}")
 METADATA_MAX = 16 * 1024
-ENVELOPE_MAX = 2 * 1024 * MIB
+ENVELOPE_MAX = 2000 * MIB
 MEMBERS = {"manifest.json", "manifest.sig", "package.age"}
 FIELDS = {"schema_version", "build_id", "format", "policy_sha256", "package_sha256", "envelope_sha256"}
 
@@ -76,7 +76,7 @@ def copy_digest(source, output) -> str:
     for block in iter(lambda: source.read(MIB), b""):
         count += len(block)
         if count > ENVELOPE_MAX:
-            raise ValueError("Envelope exceeds the 2 GiB delivery limit")
+            raise ValueError("Envelope exceeds the 2000 MiB delivery limit")
         digest.update(block)
         output.write(block)
     return digest.hexdigest()
@@ -152,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--age", default="age")
     parser.add_argument("--ssh-keygen", default="ssh-keygen")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("create", "verify"):
+    for name in ("create", "verify", "open"):
         command = commands.add_parser(name)
         command.add_argument("source", type=Path)
         command.add_argument("--build-id", required=True)
@@ -163,6 +163,9 @@ def main(argv: list[str] | None = None) -> int:
             command.add_argument("--sign-key", type=Path, required=True)
         else:
             command.add_argument("--trusted-key", type=Path, required=True)
+            if name == "open":
+                command.add_argument("output", type=Path)
+                command.add_argument("--identity", required=True, type=Path)
     args = parser.parse_args(argv)
     try:
         if not BUILD_ID.fullmatch(args.build_id):
@@ -176,7 +179,17 @@ def main(argv: list[str] | None = None) -> int:
             if args.command == "create":
                 result = create(args, policy, ssh, work)
             else:
-                result = {"status": "verified", "manifest": verify(args, policy, ssh, work)}
+                manifest = verify(args, policy, ssh, work)
+                result = {"status": "verified", "manifest": manifest}
+                if args.command == "open":
+                    if args.output.suffix.lower() != "." + manifest["format"].lower():
+                        raise ValueError("Destination extension differs from the signed format")
+                    age = resolve_tool(args.age)
+                    if age is None:
+                        raise ValueError("Cannot locate age")
+                    receipt = restore(age, work / "package.age", args.output, args.identity,
+                                      manifest["package_sha256"], policy=policy)
+                    result = {**receipt, "manifest": manifest}
     except PACKAGE_READ_ERRORS as exc:
         result = {"status": "error", "error": str(exc)}
     print(json.dumps(result, indent=2))

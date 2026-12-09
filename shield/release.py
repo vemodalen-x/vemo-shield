@@ -12,7 +12,7 @@ import re
 from .output import pending_output
 from .mobile import (
     DEFAULT_MEMBER_BYTES, DEFAULT_NESTED_BYTES, DEFAULT_NESTED_DEPTH, DEFAULT_TOTAL_BYTES, NESTED_SEPARATOR,
-    PACKAGE_READ_ERRORS, ScanLimits, audit, safe_member_name,
+    PACKAGE_READ_ERRORS, Report, ScanLimits, audit, safe_member_name,
 )
 
 
@@ -90,6 +90,11 @@ def evaluate(path: Path, policy: Policy) -> dict:
     except PACKAGE_READ_ERRORS as error:
         return {"artifact": str(path), "status": "error", "error": str(error)}
 
+    return decide(path, report, policy)
+
+
+def decide(path: Path, report: Report, policy: Policy) -> dict:
+    """Apply model exceptions consistently at build time and after authenticated recovery."""
     payload = report.payload()
     for finding in payload["findings"]:
         observed = report.model_digests.get(finding["member"]) if finding["code"] == "model-asset" else None

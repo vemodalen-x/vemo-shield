@@ -14,9 +14,9 @@ from tempfile import TemporaryFile
 from typing import BinaryIO
 import zipfile
 
-from .mobile import MAX_ENTRIES, MIB, PACKAGE_READ_ERRORS, package_digest, package_format
+from .mobile import MAX_ENTRIES, MIB, PACKAGE_READ_ERRORS, ScanLimits, audit_stream, package_digest, package_format
 from .output import pending_output
-from .release import SHA256, evaluate, load_policy
+from .release import Policy, SHA256, decide, evaluate, load_policy
 
 
 AGE_HEADER = b"age-encryption.org/v1\n"
@@ -114,7 +114,8 @@ def native_identity(path: Path) -> bytes:
     return b"\n".join(keys) + b"\n"
 
 
-def restore(age: str, envelope: Path, destination: Path, identity: Path, expected_hash: str | None) -> dict:
+def restore(age: str, envelope: Path, destination: Path, identity: Path, expected_hash: str | None,
+            *, policy: Policy | None = None) -> dict:
     """Publish an installable-format output only after age and package checks finish."""
     if not envelope.is_file():
         raise ValueError("The encrypted input must be a readable file")
@@ -131,10 +132,20 @@ def restore(age: str, envelope: Path, destination: Path, identity: Path, expecte
         if result.returncode != 0:
             raise ValueError("age authentication or decryption failed")
         package.seek(0)
-        kind = inspect_package(destination, package)
-        digest = package_digest(package)
+        if policy is None:
+            kind = inspect_package(destination, package)
+            digest = package_digest(package)
+        else:
+            limits = ScanLimits(policy.max_member_bytes, policy.max_total_bytes,
+                                policy.max_nested_depth, policy.max_nested_bytes)
+            report = audit_stream(destination, package, limits, policy.deny_paths)
+            kind, digest = report.format, report.sha256
         if expected_hash is not None and digest != expected_hash:
             raise ValueError("Restored package SHA-256 differs from the expected digest")
+        if policy is not None:
+            audit = decide(destination, report, policy)
+            if audit["status"] != "pass":
+                return {"status": "blocked", "policy_sha256": policy.sha256, "audit": audit}
         with pending_output(destination) as output:
             shutil.copyfileobj(package, output, length=MIB)
     return {"status": "restored", "format": kind, "package_sha256": digest}

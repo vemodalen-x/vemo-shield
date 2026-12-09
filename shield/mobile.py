@@ -238,20 +238,28 @@ def audit(path: Path, *, max_member_bytes: int = DEFAULT_MEMBER_BYTES, max_total
     limits = ScanLimits(max_member_bytes, max_total_bytes, max_nested_depth, max_nested_bytes)
     if path.suffix.lower() not in {".apk", ".aab", ".ipa"}:
         raise ValueError("Expected an APK, AAB or IPA file")
-    patterns = tuple(pattern.casefold() for pattern in denied_paths)
     with path.open("rb") as stream:
         before = os.fstat(stream.fileno())
-        sha256 = package_digest(stream)
-        with zipfile.ZipFile(stream) as archive:
-            entries = archive.infolist()
-            if len(entries) > MAX_ENTRIES:
-                raise ValueError(f"Package exceeds the {MAX_ENTRIES:,}-member inventory limit")
-            names = {item.orig_filename for item in entries if not item.is_dir()}
-            report = Report(package_format(path, names), sha256)
-            scan_entries(archive, report, limits, patterns, prefix="", depth=0)
+        report = audit_stream(path, stream, limits, denied_paths)
         after = path.stat()
         if (before.st_size, before.st_mtime_ns, before.st_ino) != (after.st_size, after.st_mtime_ns, after.st_ino):
             raise ValueError("Package changed during inspection")
+    return report
+
+
+def audit_stream(path: Path, stream: BinaryIO, limits: ScanLimits, denied_paths: tuple[str, ...]) -> Report:
+    """Scan an open file, including uncommitted age plaintext, without exposing a pathname."""
+    stream.seek(0)
+    patterns = tuple(pattern.casefold() for pattern in denied_paths)
+    sha256 = package_digest(stream)
+    with zipfile.ZipFile(stream) as archive:
+        entries = archive.infolist()
+        if len(entries) > MAX_ENTRIES:
+            raise ValueError(f"Package exceeds the {MAX_ENTRIES:,}-member inventory limit")
+        names = {item.orig_filename for item in entries if not item.is_dir()}
+        report = Report(package_format(path, names), sha256)
+        scan_entries(archive, report, limits, patterns, prefix="", depth=0)
+    stream.seek(0)
     return report
 
 
