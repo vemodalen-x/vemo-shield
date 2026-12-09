@@ -38,6 +38,18 @@ class MobileAuditTests(unittest.TestCase):
                 archive.writestr(member, data)
         return path
 
+    def test_bom_does_not_hide_raw_markers(self):
+        content = b"\xff\xfe" + b" " * (MODEL_HEADER_BYTES - 10) + b"api_key=synthetic_fixture_0123456789"
+        report = audit(self.package("mixed.apk", [("blob", content)]))
+        self.assertEqual([f.code for f in report.findings], ["embedded-credential"])
+
+    def test_directory_payload_and_unicode_collision_block(self):
+        report = audit(self.package("ambiguous.ipa", [
+            ("data/", b"hidden"), ("bad//", b""), ("caf\u00e9", b"first"), ("cafe\u0301", b"second"),
+        ]))
+        self.assertFalse(report.coverage.complete)
+        self.assertEqual([f.code for f in report.findings], ["unsafe-member", "unsafe-member", "duplicate-member"])
+
     def test_clean_layouts(self):
         for extension in ("apk", "aab", "ipa"):
             with self.subTest(extension=extension):

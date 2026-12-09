@@ -16,6 +16,7 @@ import stat
 import struct
 import sys
 from typing import BinaryIO
+import unicodedata
 import zipfile
 import zlib
 
@@ -169,7 +170,7 @@ def read_member(source: BinaryIO, budget: int, capture_zip: bool) -> MemberConte
     digest = hashlib.sha256()
     observed = 0
     private_key = credential = previous_bytes_discarded = False
-    tail = b""
+    tail = raw_tail = b""
     block = prefix
     while block:
         observed += len(block)
@@ -177,6 +178,13 @@ def read_member(source: BinaryIO, budget: int, capture_zip: bool) -> MemberConte
         if zip_data is not None:
             zip_data.write(block)
         if not (private_key and credential):
+            # A BOM can also prefix binary data. Keep scanning its unmodified bytes.
+            if decoder:
+                raw = raw_tail + block
+                offset = int(observed - len(raw) > 0)
+                private_key = private_key or bool(PRIVATE_KEY.search(raw, offset))
+                credential = credential or bool(CREDENTIAL.search(raw, offset))
+                raw_tail = raw[-MARKER_CONTEXT_BYTES:]
             searchable = decoder.decode(block, final=observed == budget).encode("utf-8") if decoder else block
             window = tail + searchable
             start = int(previous_bytes_discarded)
@@ -218,7 +226,7 @@ def inspect_member(report: Report, member: str, data: MemberContent, denied_path
 
 def safe_member_name(member: str) -> bool:
     """Reject ambiguous separators, control characters and traversal-like names."""
-    parts = member.rstrip("/").split("/")
+    parts = member.removesuffix("/").split("/")
     return (all(p not in {"", ".", ".."} for p in parts)
             and NESTED_SEPARATOR not in member and not re.search(r"[\\:\x00-\x1f\x7f]", member))
 
@@ -257,14 +265,16 @@ def scan_entries(archive: zipfile.ZipFile, report: Report, limits: ScanLimits, p
         name = entry.orig_filename
         member = prefix + name
         unsafe = not safe_member_name(name) or stat.S_ISLNK(entry.external_attr >> 16)
+        if entry.is_dir() and entry.file_size:
+            unsafe = True
         if entry.is_dir() and not unsafe:
             continue
         report.coverage.files += 1
         if unsafe:
-            report.add("unsafe-member", member, "Ambiguous path or symbolic link")
+            report.add("unsafe-member", member, "Ambiguous path, nonempty directory or symbolic link")
             report.coverage.skipped += 1
             continue
-        identity = name.casefold()
+        identity = unicodedata.normalize("NFC", name.casefold())
         if identity in seen:
             report.add("duplicate-member", member, "Duplicate or case-colliding member")
             report.coverage.skipped += 1
