@@ -44,7 +44,7 @@ def check(package, out):
     (out / f"{package.suffix[1:]}-report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
-def android(out, jdk, tools, platform):
+def android(out, jdk, tools, platform, instrument=False):
     code = Path("native/android")
     classes = out / "classes"
     classes.mkdir()
@@ -73,6 +73,19 @@ def android(out, jdk, tools, platform):
     run(java, "-jar", signer, "sign", "--ks", ks, "--ks-pass", "pass:" + password, "--out", apk, aligned)
     run(java, "-jar", signer, "verify", "--verbose", apk)
     check(apk, out)
+    if instrument:
+        test = out / "instrumentation"
+        test.mkdir()
+        run(jdk / "bin/javac", "--release", "8", "-classpath", platform, "-d", test,
+            code / "test/UnlockTest.java")
+        run(java, "-cp", tools / "lib/d8.jar", "com.android.tools.r8.D8", "--lib", platform,
+            "--min-api", 23, "--output", test, *test.rglob("*.class"))
+        test_apk = out / "ShieldTest.apk"
+        run(tools / "aapt2", "link", "-I", platform, "--manifest", code / "test/AndroidManifest.xml",
+            "-o", test_apk)
+        with ZipFile(test_apk, "a", compression=ZIP_DEFLATED) as archive:
+            archive.write(test / "classes.dex", "classes.dex")
+        run(java, "-jar", signer, "sign", "--ks", ks, "--ks-pass", "pass:" + password, test_apk)
 
 
 def ios(out, message):
@@ -92,6 +105,7 @@ if __name__ == "__main__":
     parser.add_argument("--jdk", type=Path, default=os.environ.get("JAVA_HOME"))
     parser.add_argument("--tools", type=Path)
     parser.add_argument("--android-jar", type=Path)
+    parser.add_argument("--instrument", action="store_true", help="Also build the separate Android UI test APK")
     args = parser.parse_args()
     if args.platform == "inspect-ipa":
         check(args.out / "unsigned.ipa", args.out)
@@ -101,4 +115,4 @@ if __name__ == "__main__":
         if not (args.jdk and args.tools and args.android_jar):
             parser.error("Android requires --jdk, --tools and --android-jar")
         prepare(args.out)
-        android(args.out, args.jdk, args.tools, args.android_jar)
+        android(args.out, args.jdk, args.tools, args.android_jar, args.instrument)

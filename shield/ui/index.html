@@ -12,6 +12,7 @@
   <div class="brand"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#65f4c7" d="M20 1L39 8L37 24Q34 34 20 43Q6 34 3 24L1 8Z"/><path fill="#04d798" d="M20 1L39 8L37 24Q34 34 20 43Z"/><path fill="#075952" d="M20 6L34 11L32 23Q29 31 20 37L8 23L6 11Z"/><path fill="#063233" d="M20 6L34 11L32 23Q29 31 20 37Z"/><path fill="#09db97" d="M14 19L20 21L30 14L20 26Z"/></svg>Vemo Shield</div>
   <nav aria-label="主要功能">
     <button data-tab="audit" class="active"><i data-icon="box"></i>安装包审计</button>
+    <button data-tab="assets"><i data-icon="layers"></i>应用内资源</button>
     <button data-tab="seal"><i data-icon="lock"></i>加密交付</button>
     <button data-tab="open"><i data-icon="unlock"></i>解密恢复</button>
     <button data-tab="keys"><i data-icon="key"></i>密钥管理</button>
@@ -34,6 +35,22 @@
       <div class="row"><h2 id="verdict"></h2><button id="newAudit">选择其他包</button></div>
       <div id="facts"></div><div id="issues"></div>
       <div class="actions"><button id="export">导出 JSON 报告</button><button id="again">重新审计</button><button class="primary" id="next">加密交付 <i data-icon="arrow"></i></button></div>
+    </div>
+  </section>
+  <section id="assets" hidden>
+    <div class="panel">
+      <h2>1　加密 JSON 资源</h2>
+      <p>选择不超过 1 MiB 的 JSON 对象。请在工程目录外保存独立密钥。</p>
+      <div class="row field"><span data-file="resource">未选择原始资源</span><button data-pick="resource">选择 JSON</button></div>
+      <div class="row field"><span data-file="assetKey">未选择资源密钥</span><div class="actions inline"><button data-pick="assetKey">选择密钥</button><button id="assetKey">新建密钥</button></div></div>
+      <div class="actions"><button id="protect" class="primary"><i data-icon="lock"></i>生成 shield.vsa</button></div>
+    </div>
+    <div class="panel">
+      <h2>2　接入应用并验证构建</h2>
+      <p>将 shield.vsa 放入 Android 的 assets 或 iOS 的主资源包，接入对应的读取代码，再编译签名。不要打包原始 JSON 和密钥。</p>
+      <div class="row field"><span data-file="built">待验证的 APK、AAB 或 IPA</span><button data-pick="built">选择构建产物</button></div>
+      <div class="actions"><button id="checkAsset" class="primary">核验包内资源</button></div>
+      <p class="hint">核验解密结果，并在直接成员中检查原文和密钥的完整副本。安装与启动需另行测试。</p>
     </div>
   </section>
   <section id="seal" hidden class="panel">
@@ -91,7 +108,8 @@
 <dialog id="help">
   <div class="row"><h2>帮助与说明</h2><button id="dismiss">关闭</button></div>
   <h3>检查安装包</h3><p>选择 APK、AAB 或 IPA 后自动检查。默认每个文件最多读取 32 MiB，累计 128 MiB，检查一层不超过 8 MiB 的嵌套 ZIP。未完整扫描会拦截交付。通过仅代表本次策略未发现阻断项。</p>
-  <h3>第一次加密</h3><p>收件人在「密钥管理」生成密钥，只将公钥发给发送方。发送方选择安装包、粘贴公钥并点击「审计并加密」。普通交付生成 .age，添加签名生成 .shield。</p>
+  <h3>构建可安装的应用</h3><p>「应用内资源」供有源码的项目在构建时使用。应用按平台原有方式安装，运行时使用独立的资源密钥读取数据。示例工程见仓库 native 目录。</p>
+  <h3>交付整包</h3><p>收件人在「密钥管理」生成密钥，只将公钥发给发送方。普通交付生成 .age，添加签名生成 .shield。这两种文件均需先解密再安装。</p>
   <h3>验证与恢复</h3><p>选择加密文件和收件人私钥。签名包还需独立核对发送方公钥、构建编号和同一份策略。解密后恢复原包，仍需按平台要求验签和安装。</p>
   <h3>本地处理</h3><p>应用不上传文件。只保留当前窗口最近 10 条审计记录。导出报告含文件路径，请谨慎分享。已有输出文件不会被覆盖。</p>
 </dialog>

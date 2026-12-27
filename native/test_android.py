@@ -2,7 +2,6 @@
 
 import json
 from pathlib import Path
-import re
 import subprocess
 import time
 from xml.etree import ElementTree
@@ -30,11 +29,6 @@ def wait_for(**attrs):
     raise RuntimeError("Expected application state not reached")
 
 
-def tap(node):
-    left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
-    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
-
-
 def start():
     adb("shell", "am", "start", "-W", "-n", APP + "/.MainActivity")
     wait_for(text="Resource locked", package=APP)
@@ -48,12 +42,15 @@ if __name__ == "__main__":
     start()
     key = (OUT / "access.key").read_text().strip()
     message = json.loads((OUT / "source.json").read_bytes())["message"]
-    wrong = ("1" if key[0] == "0" else "0") + key[1:]
-    for value, expected in [(wrong, "Access denied"), (key, message)]:
-        tap(wait_for(**{"class": "android.widget.EditText", "package": APP}))
-        adb("shell", "input", "text", value)
-        tap(wait_for(text="Unlock", package=APP))
-        wait_for(text=expected, package=APP)
+    print("Installed and started the release APK in the locked state.")
+    if "Success" not in adb("install", str(OUT / "ShieldTest.apk")):
+        raise RuntimeError("Test APK installation failed")
+    report = adb("shell", "am", "instrument", "-w", "-e", "resourceKey", key,
+                 "-e", "marker", message.split()[1], "dev.vemodalen.shieldtest/.UnlockTest")
+    if "INSTRUMENTATION_RESULT: check=passed" not in report:
+        stage = next((s for s in ("missing_controls", "wrong_key", "correct_key", "input_not_cleared")
+                      if "check=" + s in report), "instrumentation")
+        raise RuntimeError(f"App UI assertion failed at {stage}")
     adb("shell", "am", "force-stop", APP)
     start()
     print("Android install, launch, rejection, resource unlock and cold restart passed.")

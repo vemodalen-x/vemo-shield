@@ -40,6 +40,26 @@ class DesktopTests(unittest.TestCase):
         self.assertEqual(self.choose("package", None)["status"], "cancel")
         self.assertEqual(self.choose("policy", self.source)["status"], "error")
 
+    def test_native_resource_dialog_workflow(self):
+        resource = self.root / "demo.json"
+        resource.write_bytes(b'{"message":"private_demo"}')
+        self.choose("resource", resource)
+        key, asset = self.root / "demo.key", self.root / "shield.vsa"
+        self.choices.extend([None, key, asset])
+        self.assertEqual(self.app.request("asset-key")["status"], "cancel")
+        created = self.app.request("asset-key")
+        self.assertEqual(created, {"status": "key-created", "name": key.name})
+        receipt = self.app.request("protect")
+        self.assertEqual(receipt["status"], "protected")
+        self.assertNotIn(key.read_text().strip(), json.dumps(receipt))
+        with ZipFile(self.source, "a") as archive:
+            archive.write(asset, "assets/shield.vsa")
+        self.choose("built", self.source)
+        self.assertEqual(self.app.request("check-asset")["status"], "checked")
+        with ZipFile(self.source, "a") as archive:
+            archive.write(key, "accidental.key")
+        self.assertEqual(self.app.request("check-asset")["status"], "error")
+
     def test_policy_and_history_export_fail_closed(self):
         self.choose("package", self.source)
         first = self.app.request("audit")

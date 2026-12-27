@@ -59,6 +59,10 @@ header p{font-size:17px;margin-top:6px}
 .panel h2+p,.file{margin-top:10px}
 .actions{justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
 .left{justify-content:flex-start}
+.actions.inline{margin:0;flex-wrap:nowrap;gap:8px}
+#assets .field span{min-width:0;overflow-wrap:anywhere}
+#assets h2{font-size:19px}
+#assets .panel{padding-block:19px}
 label{display:block;font-size:16px;font-weight:600;margin:20px 0 9px}
 .check{display:flex;align-items:center;gap:9px;font-size:15px;cursor:pointer}
 .check input{width:18px;height:18px;margin:0;accent-color:var(--accent)}

@@ -1,4 +1,10 @@
-# Vemo Shield 1.1
+# Vemo Shield 1.2 preview
+
+[Protect an app resource at build time](docs/native.md) · [Android and iOS installation checks](https://github.com/vemodalen-x/vemo-shield/actions/workflows/native.yml)
+
+The preview includes two source-based native samples. Encrypt a JSON resource before packaging, install the app normally and unlock the data with a separate key. Compiled code remains inspectable. Physical iPhone installation requires an owner-signed build and separate device verification.
+
+## Stable 1.1 release
 
 **Inspect Android and iOS packages, encrypt them for recipients and verify signed deliveries locally.**
 

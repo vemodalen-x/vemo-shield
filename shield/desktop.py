@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from threading import Lock
 from types import SimpleNamespace
 
-from . import __version__, delivery
+from . import __version__, asset, delivery
 from .mobile import PACKAGE_READ_ERRORS
 from .output import pending_output
 from .release import evaluate, load_policy
@@ -19,6 +19,9 @@ from .transfer import NO_CONSOLE, RECIPIENT, native_identity, resolve_tool, rest
 
 DEFAULT_POLICY = b'{"schema_version":1}\n'
 CHOICES = {
+    "resource": ("JSON (*.json)", {".json"}),
+    "assetKey": ("Resource key (*.key)", {".key"}),
+    "built": ("Mobile (*.apk;*.aab;*.ipa)", {".apk", ".aab", ".ipa"}),
     "package": ("Mobile (*.apk;*.aab;*.ipa)", {".apk", ".aab", ".ipa"}),
     "encrypted": ("Encrypted (*.age;*.shield)", {".age", ".shield"}),
     "policy": ("Policy (*.json)", {".json"}),
@@ -144,6 +147,21 @@ class Workspace:
                 "count": len(record.get("findings", [])), "artifact": Path(record["artifact"]).name}
 
     def _dispatch(self, action, fields):
+        if action == "asset-key":
+            path = self._save("resource.key", {".key"})
+            if not path:
+                return None
+            asset.new_key(path)
+            self._files["assetKey"] = path
+            return {"status": "key-created", "name": path.name}
+        if action in ("protect", "check-asset"):
+            source, key = self._file("resource"), self._file("assetKey")
+            if action == "check-asset":
+                return {"status": "checked", "report": asset.verify(self._file("built"), source, key)}
+            output = self._save("shield.vsa", {".vsa"})
+            if output:
+                return {**asset.protect(source, key, output), "output": str(output)}
+            return None
         if action == "pick":
             return self._pick(fields.get("role"))
         if action == "reset":

@@ -2,6 +2,7 @@
 const $ = id => document.getElementById(id);
 const all = selector => [...document.querySelectorAll(selector)];
 const icons = {
+  layers:'M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
   box:'M12 2 2.8 7v10L12 22l9.2-5V7L12 2Zm0 20V12L3 7m9 5 9-5',
   lock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2Zm1 0V7a5 5 0 0 1 10 0v3m-5 5v2',
   unlock:'M6 10h12q2 0 2 2v7q0 2-2 2H6q-2 0-2-2v-7q0-2 2-2Zm1 0V7a5 5 0 0 1 10 0m-5 8v2',
@@ -15,6 +16,7 @@ all('[data-icon]').forEach(el => {
   el.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[el.dataset.icon]+'"/></svg>';
 });
 const subtitles = {
+  assets:'在构建前保护数据，保留 Android 和 iOS 的原生安装格式。',
   audit:'检查安装包中的敏感文件、凭证和调试信息。',
   seal:'先按当前策略审计，再为指定收件人加密原包。',
   open:'验证并恢复原始安装包，复审通过后写入新文件。',
@@ -29,6 +31,13 @@ const issues = {
 };
 const statusNames = {pass:'审计通过', blocked:'已拦截', error:'检查失败'};
 const messages = {
+  'Invalid UTF-8 JSON or duplicate fields':'请使用 UTF-8 编码，检查 JSON 语法和重复字段。',
+  'Expected a nonempty JSON object':'资源应为非空 JSON 对象。',
+  'Expected a 64-digit hexadecimal resource key':'请选择“应用内资源”生成的密钥，不能使用整包交付私钥。',
+  'Resource authentication failed':'无法验证资源。请检查资源密钥和文件完整性。',
+  'A direct package member contains the source or resource key':'发现原始数据或密钥副本，请检查构建输入并更换已暴露的密钥。',
+  'Missing or oversized shield.vsa resource':'未在指定位置找到有效的 shield.vsa，请检查打包配置。',
+  'Resource differs from the requested input':'解密结果与选定的原始 JSON 不一致。',
   'age authentication or decryption failed':'解密验证失败。请检查收件人私钥和密文是否完整。',
   'Delivery does not match the expected build or policy':'构建编号或策略与签名清单不符，请核对原始策略文件和编号。',
   'OpenSSH verify failed. Check the signing key and signature.':'验签失败。请核对可信公钥和文件来源。',
@@ -76,7 +85,7 @@ function tab(name){
     if(active) text('title',button.textContent);
   });
   text('subtitle',subtitles[name]);
-  show('policy',name!=='keys');
+  show('policy',name!=='keys' && name!=='assets');
   show('records',name==='audit');
   window.scrollTo(0,0);
 }
@@ -176,8 +185,17 @@ async function request(action,fields={}){
     return;
   }
   if(action==='pick')picked(fields.role,result);
+  if(result.status==='key-created'){
+    picked('assetKey',result);
+    notice('已生成资源密钥，请在应用包外妥善保管。');
+  }
+  if(result.status==='checked'){
+    const r=result.report;
+    notice('已核验 '+r.format+' 中的 '+r.member+'，解密内容一致。检查了 '+r.direct_members+' 个直接成员。\n安装包 SHA-256　'+r.sha256);
+    window.scrollTo(0,0);
+  }
   if(result.output){
-    const heading={sealed:'加密完成',created:'签名交付包已生成',saved:'报告已导出',restored:'已恢复并通过复审'};
+    const heading={protected:'资源已加密',sealed:'加密完成',created:'签名交付包已生成',saved:'报告已导出',restored:'已恢复并通过复审'};
     notice(heading[result.status]+'　'+result.output);
     window.scrollTo(0,0);
   }
@@ -222,6 +240,9 @@ $('encrypt').onclick=()=>request($('signed').checked?'create':'seal',{recipient:
 $('restore').onclick=()=>request('open',{digest:$('digest').value,format:$('format').value,build:$('receiveId').value});
 $('verify').onclick=()=>request('verify',{build:$('receiveId').value});
 $('generate').onclick=()=>request('generate');
+$('assetKey').onclick=()=>request('asset-key');
+$('protect').onclick=()=>request('protect');
+$('checkAsset').onclick=()=>request('check-asset');
 $('derive').onclick=async()=>{if(await pick('identity')){show('publicPanel',false);await request('public')}};
 $('copy').onclick=async()=>{
   $('public').select();

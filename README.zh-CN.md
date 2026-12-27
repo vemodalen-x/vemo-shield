@@ -1,4 +1,10 @@
-# Vemo Shield 1.1
+# Vemo Shield 1.2 预览
+
+[应用内资源保护与原生示例](docs/native.md) · [Android 与 iOS 安装测试](https://github.com/vemodalen-x/vemo-shield/actions/workflows/native.yml)
+
+在自有工程构建前加密 JSON 资源，使用 Android 和 iOS 原生读取代码。应用按平台原有流程签名安装，打开后用包外密钥解锁数据。已有的 .age 和 .shield 交付文件仍需先解密。iPhone 真机分发需要开发团队签名与设备验证。
+
+## 1.1 稳定版
 
 **[下载 Windows x64 桌面版](https://github.com/vemodalen-x/vemo-shield/releases/download/v1.1.0/Vemo-Shield-1.1.0-Desktop-Windows-x64.zip)** · [桌面操作指南](docs/desktop.md) · [版本记录](CHANGELOG.md)
 

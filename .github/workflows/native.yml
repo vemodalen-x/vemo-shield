@@ -23,7 +23,7 @@ jobs:
       - name: Build signed APK and check packaged resource
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
-          python native/build.py android --jdk "$JAVA_HOME_17_X64" --tools "$ANDROID_HOME/build-tools/35.0.0" --android-jar "$ANDROID_HOME/platforms/android-35/android.jar"
+          python native/build.py android --instrument --jdk "$JAVA_HOME_17_X64" --tools "$ANDROID_HOME/build-tools/35.0.0" --android-jar "$ANDROID_HOME/platforms/android-35/android.jar"
       - name: Allow the runner to use hardware emulation
         run: sudo setfacl -m "u:$(id -un):rw" /dev/kvm
       - name: Install, launch, reject incorrect key, unlock, restart

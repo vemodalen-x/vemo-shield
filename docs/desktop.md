@@ -1,4 +1,6 @@
-# Vemo Shield 桌面版 1.1
+# Vemo Shield 桌面版 1.2 预览
+
+新增「应用内资源」，供有源码的 Android 和 iOS 项目在构建前加密 JSON。生成的 shield.vsa 需配合应用内的读取代码编译和签名。独立资源密钥留在包外。详见仓库 docs/native.md。
 
 ## 打开应用
 
