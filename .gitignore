@@ -6,3 +6,7 @@ build/
 dist/
 benchmark/out/
 *.key
+*.vsa
+native/ios/*.xcodeproj/
+native/ios/Tests/access.txt
+native/ios/Tests/expected.txt

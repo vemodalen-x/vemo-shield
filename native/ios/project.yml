@@ -1,0 +1,47 @@
+name: ShieldDemo
+options:
+  deploymentTarget:
+    iOS: "15.0"
+settings:
+  base:
+    GENERATE_INFOPLIST_FILE: YES
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  ShieldDemo:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes: ["shield.vsa"]
+      - path: App/shield.vsa
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.vemodalen.shielddemo
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CURRENT_PROJECT_VERSION: "12"
+        MARKETING_VERSION: "1.2"
+  ShieldDemoUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: Tests/UnlockTests.swift
+      - path: Tests/access.txt
+        buildPhase: resources
+      - path: Tests/expected.txt
+        buildPhase: resources
+    dependencies:
+      - target: ShieldDemo
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.vemodalen.shielddemo.tests
+        TEST_TARGET_NAME: ShieldDemo
+schemes:
+  ShieldDemo:
+    build:
+      targets:
+        ShieldDemo: all
+    test:
+      targets:
+        - ShieldDemoUITests

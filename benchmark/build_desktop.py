@@ -42,7 +42,7 @@ def notices(directory):
                                           if Path(sys.base_prefix, "LICENSE_PYTHON.txt").exists()
                                           else Path(sys.base_prefix, "LICENSE.txt").read_bytes())
     for name in ("pywebview", "pythonnet", "clr_loader", "cffi", "pycparser", "bottle",
-                 "typing_extensions", "pyinstaller", "packaging", "setuptools"):
+                 "typing_extensions", "pyinstaller", "packaging", "setuptools", "cryptography"):
         dist = distribution(name)
         for file in dist.files or ():
             if ".dist-info/" in str(file) and file.name.startswith(("LICENSE", "COPYING")):
