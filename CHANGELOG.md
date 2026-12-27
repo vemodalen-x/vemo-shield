@@ -2,6 +2,7 @@
 
 | Version | Changes | Windows tests passed |
 | --- | --- | --- |
+| 1.1.0 | Chinese Windows desktop, recipient key generation, audit history, policy controls, signed and standard delivery | 44 |
 | 1.0.0 | Stable CLI version reporting, bounded delivery directory parsing, streaming verification without ciphertext staging, installed-wheel benchmarks and Windows kit | 38 |
 | 0.9.0 | Verify before decryption and repeat release policy checks before publishing plaintext | 36 |
 | 0.8.0 | Signed delivery creation, expected build ID, policy digest and offline Ed25519 verification | 34 |

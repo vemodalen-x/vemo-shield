@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Vemo Shield</title>
+<style>{{style.css}}</style>
+</head>
+<body>
+<aside>
+  <div class="brand"><svg viewBox="0 0 40 44" aria-hidden="true"><path fill="#65f4c7" d="M20 1L39 8L37 24Q34 34 20 43Q6 34 3 24L1 8Z"/><path fill="#04d798" d="M20 1L39 8L37 24Q34 34 20 43Z"/><path fill="#075952" d="M20 6L34 11L32 23Q29 31 20 37L8 23L6 11Z"/><path fill="#063233" d="M20 6L34 11L32 23Q29 31 20 37Z"/><path fill="#09db97" d="M14 19L20 21L30 14L20 26Z"/></svg>Vemo Shield</div>
+  <nav aria-label="主要功能">
+    <button data-tab="audit" class="active"><i data-icon="box"></i>安装包审计</button>
+    <button data-tab="seal"><i data-icon="lock"></i>加密交付</button>
+    <button data-tab="open"><i data-icon="unlock"></i>解密恢复</button>
+    <button data-tab="keys"><i data-icon="key"></i>密钥管理</button>
+  </nav>
+  <div class="foot"><button data-help><i data-icon="help"></i>帮助与说明</button><small>v{{version}}</small></div>
+</aside>
+<main>
+  <header><div><h1 id="title">安装包审计</h1><p id="subtitle">检查安装包中的敏感文件、凭证和调试信息。</p></div>
+    <div class="local"><span></span>本地处理<button data-help aria-label="帮助与说明"><i data-icon="help"></i></button></div>
+  </header>
+  <div id="notice" hidden role="status"></div>
+  <section id="audit">
+    <div id="empty" class="drop">
+      {{shield.svg}}
+      <h2>选择要审计的安装包</h2>
+      <p>支持 Android APK、AAB 和 iOS IPA</p>
+      <button class="primary" id="scan"><i data-icon="folder"></i>选择安装包</button>
+    </div>
+    <div id="result" class="panel" hidden>
+      <div class="row"><h2 id="verdict"></h2><button id="newAudit">选择其他包</button></div>
+      <div id="facts"></div><div id="issues"></div>
+      <div class="actions"><button id="export">导出 JSON 报告</button><button id="again">重新审计</button><button class="primary" id="next">加密交付 <i data-icon="arrow"></i></button></div>
+    </div>
+  </section>
+  <section id="seal" hidden class="panel">
+    <div class="row"><h2>待交付安装包</h2><button data-pick="package">选择安装包</button></div>
+    <p class="file" data-file="package">尚未选择文件</p>
+    <label for="recipient">收件人公钥</label>
+    <textarea id="recipient" rows="3" placeholder="粘贴收件人提供的 age1pq1… 公钥" spellcheck="false"></textarea>
+    <p class="hint">请先核对公钥。收件人可以在「密钥管理」中生成密钥。</p>
+    <label class="check"><input type="checkbox" id="signed">添加发送方签名，生成 .shield 文件</label>
+    <div id="signFields" hidden>
+      <label for="sendId">构建编号</label><input id="sendId" placeholder="例如 android-42" maxlength="128">
+      <div class="row field"><span data-file="signer">Ed25519 签名私钥</span><button data-pick="signer">选择签名私钥</button></div>
+      <p class="hint">需安装 OpenSSH，并在私钥旁保留同名 .pub 公钥。</p>
+    </div>
+    <div class="actions"><button class="primary" id="encrypt"><i data-icon="lock"></i>审计并加密</button></div>
+  </section>
+  <section id="open" hidden class="panel">
+    <div class="row"><h2>加密文件</h2><button data-pick="encrypted">选择加密文件</button></div>
+    <p class="file" data-file="encrypted">支持 .age 和 .shield</p>
+    <div class="row field"><span data-file="identity">收件人私钥</span><button data-pick="identity">选择私钥</button></div>
+    <div id="plainFields">
+      <label for="format">原安装包格式</label>
+      <select id="format"><option value=".apk">Android APK</option><option value=".aab">Android AAB</option><option value=".ipa">iOS IPA</option></select>
+      <label for="digest">原包 SHA-256（可选）</label>
+      <input id="digest" placeholder="从可信渠道获取的 64 位摘要" maxlength="64" spellcheck="false">
+    </div>
+    <div id="verifyFields" hidden>
+      <label for="receiveId">预期构建编号</label><input id="receiveId" placeholder="从可信的构建记录获取" maxlength="128">
+      <div class="row field"><span data-file="trusted">发送方 Ed25519 公钥</span><button data-pick="trusted">选择可信公钥</button></div>
+      <p class="hint">请使用与发送方完全一致的审计策略。仅验签无需私钥。</p>
+    </div>
+    <div class="actions"><button id="verify" hidden>仅验签</button><button class="primary" id="restore"><i data-icon="unlock"></i>解密并复审</button></div>
+  </section>
+  <section id="keys" hidden>
+    <div class="panel">
+      <h2>收件人密钥</h2>
+      <p>私钥只保存在你选定的位置。请妥善备份，丢失后将无法恢复加密文件。</p>
+      <div class="actions left"><button class="primary" id="generate"><i data-icon="key"></i>生成新密钥</button><button id="derive">读取已有密钥</button></div>
+    </div>
+    <div id="publicPanel" hidden class="panel">
+      <h2>可分享的公钥</h2>
+      <p class="hint" id="publicName"></p><textarea id="public" rows="5" readonly spellcheck="false"></textarea>
+      <div class="actions left"><button class="primary" id="copy">复制公钥</button><button id="use">用于本机加密</button></div>
+    </div>
+  </section>
+  <div id="policy" class="row">
+    <i data-icon="sliders"></i><strong>审计策略</strong><span id="policyName">默认策略</span>
+    <button id="reset" hidden>恢复默认</button><button data-pick="policy">更换策略</button>
+  </div>
+  <div id="records">
+    <div class="row"><h2>本次审计记录</h2><button class="text" id="clear" hidden>清空记录</button></div>
+    <div id="history"><p>尚无记录</p></div>
+  </div>
+</main>
+<dialog id="help">
+  <div class="row"><h2>帮助与说明</h2><button id="dismiss">关闭</button></div>
+  <h3>检查安装包</h3><p>选择 APK、AAB 或 IPA 后自动检查。默认每个文件最多读取 32 MiB，累计 128 MiB，检查一层不超过 8 MiB 的嵌套 ZIP。未完整扫描会拦截交付。通过仅代表本次策略未发现阻断项。</p>
+  <h3>第一次加密</h3><p>收件人在「密钥管理」生成密钥，只将公钥发给发送方。发送方选择安装包、粘贴公钥并点击「审计并加密」。普通交付生成 .age，添加签名生成 .shield。</p>
+  <h3>验证与恢复</h3><p>选择加密文件和收件人私钥。签名包还需独立核对发送方公钥、构建编号和同一份策略。解密后恢复原包，仍需按平台要求验签和安装。</p>
+  <h3>本地处理</h3><p>应用不上传文件。只保留当前窗口最近 10 条审计记录。导出报告含文件路径，请谨慎分享。已有输出文件不会被覆盖。</p>
+</dialog>
+<script>{{app.js}}</script>
+</body>
+</html>

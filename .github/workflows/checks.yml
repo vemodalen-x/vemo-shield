@@ -27,3 +27,6 @@ jobs:
       - run: vemo-shield-transfer --help
       - run: vemo-shield-delivery --help
       - run: vemo-shield-delivery --version
+      - name: Verify desktop assets from the installed wheel
+        working-directory: ${{ runner.temp }}
+        run: python -c "from shield.desktop import page; assert 'window.pywebview.api.request' in page()"

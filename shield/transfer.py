@@ -24,6 +24,7 @@ AGE_HEADER = b"age-encryption.org/v1\n"
 RECIPIENT = re.compile(r"age1pq1[0-9a-z]+")
 IDENTITY = re.compile(rb"AGE-SECRET-KEY-PQ-1[0-9A-Z]+")
 MAX_IDENTITY_BYTES = 64 * 1024
+NO_CONSOLE = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 
 def resolve_tool(executable: str) -> str | None:
@@ -59,7 +60,8 @@ def inspect_package(path: Path, stream: BinaryIO) -> str:
 def encrypt_bytes(command: list[str], source: BinaryIO, encrypted: BinaryIO) -> str:
     """Hash the exact bytes streamed to age, including files larger than memory."""
     digest = hashlib.sha256()
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=encrypted, stderr=subprocess.DEVNULL) as process:
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=encrypted, stderr=subprocess.DEVNULL,
+                          creationflags=NO_CONSOLE) as process:
         try:
             assert process.stdin is not None
             with process.stdin as channel:
@@ -129,7 +131,8 @@ def restore(age: str, envelope: Path, destination: Path, identity: Path, expecte
     keys = native_identity(identity)
     command = [age, "--decrypt", "--identity", "-", str(envelope.absolute())]
     with TemporaryFile(mode="w+b") as package:
-        result = subprocess.run(command, input=keys, stdout=package, stderr=subprocess.DEVNULL)
+        result = subprocess.run(command, input=keys, stdout=package, stderr=subprocess.DEVNULL,
+                                creationflags=NO_CONSOLE)
         if result.returncode != 0:
             raise ValueError("age authentication or decryption failed")
         package.seek(0)

@@ -1,0 +1,23 @@
+<svg class="hero" viewBox="0 0 360 186" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="face" x2=".8" y2="1"><stop stop-color="#17e39c"/><stop offset=".55" stop-color="#00af78"/><stop offset="1" stop-color="#007454"/></linearGradient>
+    <linearGradient id="rim" x2=".65" y2=".9"><stop stop-color="#bdffeb"/><stop offset="1" stop-color="#03e699"/></linearGradient>
+    <linearGradient id="edge"><stop stop-color="#02bd81"/><stop offset="1" stop-color="#00664c"/></linearGradient>
+    <linearGradient id="base"><stop stop-color="#8cebd0"/><stop offset="1" stop-color="#52ccaf"/></linearGradient>
+    <radialGradient id="dot" cx=".25" cy=".15" r=".95"><stop stop-color="#a8ffdc"/><stop offset="1" stop-color="#0ad099"/></radialGradient>
+  </defs>
+  <g fill="none" stroke="#abf0de" stroke-width=".85" transform="rotate(-10 180 95)">
+    <ellipse cx="180" cy="93" rx="156" ry="52"/><ellipse cx="180" cy="93" rx="116" ry="33"/>
+    <g fill="url(#dot)" stroke="none"><circle cx="87" cy="51" r="5.5"/><circle cx="305" cy="62" r="4.5"/><circle cx="279" cy="133" r="4"/><circle cx="55" cy="124" r="4.8"/></g>
+  </g>
+  <path d="M93 145L176 107L267 145L190 182Q180 187 170 182Z" fill="#62dcb5" opacity=".08"/>
+  <path d="M93 119H267V132Q267 138 261 141L188 174Q180 178 172 174L99 141Q93 138 93 133Z" fill="url(#base)"/>
+  <path d="M99 113L170 84Q180 80 190 84L261 113Q274 119 261 126L190 159Q180 164 170 159L99 126Q86 119 99 113Z" fill="#d4faf2" stroke="white" stroke-width="1.5"/>
+  <path d="M132 119L175 100Q180 98 185 100L228 119Q234 122 228 126L185 145Q180 147 175 145L132 126Q126 122 132 119" fill="#70dec3" opacity=".32"/>
+  <path d="M128 31L187 5L238 35L234 82Q231 111 176 138Z" fill="url(#edge)"/>
+  <path d="M128 31L187 5L220 46L216 86Q211 111 176 138Q137 111 132 78Z" fill="url(#rim)"/>
+  <path d="M187 5L238 35L220 46L180 24Z" fill="#05d392"/>
+  <path d="M141 40L180 24L218 45L214 82Q212 105 176 126Q147 105 144 78Z" fill="url(#face)"/>
+  <path d="M180 24L176 126Q147 105 144 78L141 40Z" fill="#03ca88" opacity=".24"/>
+  <path d="M160 73L172 87L198 61" fill="none" stroke="white" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

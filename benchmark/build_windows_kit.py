@@ -10,6 +10,7 @@ from setup_age_ci import ASSETS
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = (
+    "docs/desktop.md", "docs/desktop.png", "docs/audit-example.png",
     "README.md", "README.zh-CN.md", "CHANGELOG.md", "docs/delivery.md", "docs/installation.md",
     "docs/release-gate.md", "docs/transfer.md", "examples/shield-export.sh", "examples/shield.gradle",
     "benchmark/README.md", "benchmark/results.json", "benchmark/transfer-results.json",

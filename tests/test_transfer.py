@@ -31,7 +31,7 @@ class OutputTests(unittest.TestCase):
             envelope = root / "fixture.age"
             envelope.write_bytes(AGE_HEADER)
 
-            def unsuccessful_backend(command, *, input, stdout, stderr):
+            def unsuccessful_backend(command, *, input, stdout, stderr, creationflags):
                 stdout.write(b"partial simulated output")
                 self.assertEqual(list(root.iterdir()), [envelope])
                 return subprocess.CompletedProcess(command, 1)

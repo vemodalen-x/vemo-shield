@@ -19,7 +19,7 @@ from . import __version__
 from .mobile import MIB, PACKAGE_READ_ERRORS
 from .output import pending_output
 from .release import Policy, SHA256, evaluate, load_policy
-from .transfer import resolve_tool, restore, seal
+from .transfer import NO_CONSOLE, resolve_tool, restore, seal
 
 
 NAMESPACE = "vemo-shield-delivery-v1"
@@ -42,6 +42,7 @@ def run_ssh(tool: str, operation: str, options: list[str], message: bytes) -> by
             [tool, "-Y", operation, "-n", NAMESPACE, *options], input=message,
             capture_output=True, timeout=30, env={**os.environ, "SSH_ASKPASS_REQUIRE": "never"},
             start_new_session=os.name != "nt",
+            creationflags=NO_CONSOLE,
         )
     except subprocess.TimeoutExpired:
         raise ValueError(f"OpenSSH {operation} timed out") from None

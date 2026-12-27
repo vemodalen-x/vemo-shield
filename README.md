@@ -1,10 +1,16 @@
-# Vemo Shield 1.0
+# Vemo Shield 1.1
 
-**New in 1.0** · [Signed delivery](docs/delivery.md) · [Upgrade notes](CHANGELOG.md)
+**Inspect Android and iOS packages, encrypt them for recipients and verify signed deliveries locally.**
+
+[Download Windows Desktop](https://github.com/vemodalen-x/vemo-shield/releases/download/v1.1.0/Vemo-Shield-1.1.0-Desktop-Windows-x64.zip) · [中文快速上手](docs/desktop.md) · [CLI setup](docs/installation.md) · [Signed delivery](docs/delivery.md) · [Upgrade notes](CHANGELOG.md)
+
+Extract the entire Desktop ZIP and double-click `VemoShield.exe`. No Python installation is needed. The Chinese interface includes an audit report, encryption, recovery and recipient key management. The Windows app uses WebView2. It processes the selected files locally.
+
+![Vemo Shield Windows desktop](docs/desktop.png)
 
 Pin a publisher's Ed25519 public key, the expected build ID and a local policy. Verify an encrypted delivery offline before accepting it. The recipient repeats the audit before the restored package is written. Signed delivery requires OpenSSH with file-signing support.
 
-**Audit mobile release packages and encrypt them for named recipients.**
+## What it checks
 
 Vemo Shield audits Android APK/AAB and iOS IPA files locally. It checks model paths and file signatures, inline credential patterns, signing material, debug artifacts and project-specific paths. A JSON report ties each finding to the package SHA-256 and records scan coverage. The audit commands run on Python 3.10+ with the standard library.
 
@@ -14,7 +20,7 @@ The transfer command uses age 1.4+ to seal a package for recipients' public keys
 
 ## Install and check
 
-The Windows x64 ZIP includes age and the Python wheel. On macOS and Linux, install the wheel and age 1.4+ for encrypted delivery. Run the commands below after installing the wheel. [Download and setup instructions](docs/installation.md)
+The separate Windows CLI kit includes age and the Python wheel. On macOS and Linux, install the wheel and age 1.4+ for encrypted delivery. Run the commands below after installing the wheel. [Download and setup instructions](docs/installation.md)
 
 ```text
 python -m shield.mobile --help

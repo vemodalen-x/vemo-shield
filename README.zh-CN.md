@@ -1,6 +1,12 @@
-# Vemo Shield 1.0
+# Vemo Shield 1.1
 
-1.0 新增[签名交付](docs/delivery.md)。收件人可在解密前核对发送方、构建编号、策略和密文，解密后会再次审计，全部通过才写入目标文件。签名交付需要支持文件签名的 OpenSSH。 [版本记录与升级说明](CHANGELOG.md)
+**[下载 Windows x64 桌面版](https://github.com/vemodalen-x/vemo-shield/releases/download/v1.1.0/Vemo-Shield-1.1.0-Desktop-Windows-x64.zip)** · [桌面操作指南](docs/desktop.md) · [版本记录](CHANGELOG.md)
+
+完整解压 ZIP 后双击 `VemoShield.exe`，无需安装 Python。点击「选择安装包」即可自动审计。点击「密钥管理」生成收件人密钥，然后用「加密交付」和「解密恢复」完成本机试用。界面使用 WebView2，文件在本机处理。
+
+![桌面版主界面](docs/desktop.png)
+
+[签名交付](docs/delivery.md)让收件人在解密前核对发送方、构建编号、策略和密文。解密后会再次审计，全部通过才写入目标文件。签名交付需要支持文件签名的 OpenSSH。
 
 **在移动应用发布前审计资产，并为指定收件人加密安装包。**
 
@@ -10,9 +16,9 @@ Vemo Shield 在本地审计 Android APK/AAB 和 iOS IPA。它检测模型路径�
 
 [GitHub Releases 下载](https://github.com/vemodalen-x/vemo-shield/releases/latest) · [完整安装说明](docs/installation.md) · [加密交付操作](docs/transfer.md) · [实测报告](benchmark/README.md) · [English](README.md)
 
-## 安装
+## 命令行安装
 
-Windows x64 安装包包含 `age` 和 Python wheel。macOS 与 Linux 可安装同一个 wheel，加密交付另需安装 age 1.4+。从源码安装可在仓库根目录执行 `python -m pip install .`。以下命令用于确认安装和版本。 [安装、校验与故障排查](docs/installation.md#中文)
+Windows x64 命令行工具包包含 `age` 和 Python wheel。macOS 与 Linux 可安装同一个 wheel，加密交付另需安装 age 1.4+。从源码安装可在仓库根目录执行 `python -m pip install .`。以下命令用于确认安装和版本。 [安装、校验与故障排查](docs/installation.md#中文)
 
 ```text
 python -m shield.mobile --help
@@ -32,6 +38,10 @@ python -m shield.mobile app-release.apk --fail-on-warning --deny-path '*/interna
 严格模式中，`0` 表示通过，`1` 表示发现敏感资产或扫描缺口，`2` 表示输入或参数错误。Shield 1.0采用按块扫描，默认每个成员最多读取 32 MiB，每个包累计最多 128 MiB。默认也会扫描一层、不超过 8 MiB 的嵌套 ZIP 类归档。可用 `python -m pip install .` 安装 `vemo-shield` 命令。 [预算与选项](docs/release-gate.md)
 
 ## REA 实测
+
+下图为示例包中的模拟凭证与模型触发拦截时的实际界面。
+
+![示例审计报告](docs/audit-example.png)
 
 REA 7.0.0 检查了 APK、AAB 和 IPA 三组共 6 个样本，每个基线包检出 3 项测试资产，每个精简包检出 0 项。发布门禁拦截全部基线包，放行全部精简包。REA/JADX 在前后两个 Android APK 中均识别到了 `MainActivity`。
 
